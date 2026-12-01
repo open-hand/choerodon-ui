@@ -1145,7 +1145,13 @@ export default class Table extends DataSetComponent<TableProps> {
     this.setScrollTop(0);
     raf(() => {
       const { tableBodyWrap } = this;
-      this.setScrollLeft(tableBodyWrap ? tableBodyWrap.scrollLeft : 0);
+      const scrollLeft = tableBodyWrap ? tableBodyWrap.scrollLeft : 0;
+      if (scrollLeft === this.lastScrollLeft) {
+        // 数据加载后，横向滚动范围可能变化，但滚动位置不变。
+        this.setScrollPositionClassName();
+      } else {
+        this.setScrollLeft(scrollLeft);
+      }
     });
     this.initDefaultExpandedRows();
     this.clearClipboard();

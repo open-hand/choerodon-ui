@@ -21,6 +21,7 @@ timeline: true
 - 🐞 `<pro>PerformanceTable`: 修复开启 showScrollArrow 时，横向滚动条遮挡表尾内容的问题。
 - 🐞 `<pro>Board`: 修复 Board 自定义表格换源后数据未更新，以及关闭`autoQuery` 时恢复视图未触发`onChange` 的问题。
 - 🐞 `<pro>Table`: 修复自动行高下单元格误弹溢出提示的问题，包括 Firefox 中带帮助图标的表头。
+- 🐞 `<pro>Table`: 修复 Table 加载数据后出现横向溢出时，滚动条位于最左端但右固定列阴影未显示的问题。
 
 ## 1.6.9
 
