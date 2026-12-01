@@ -15,7 +15,7 @@ export default class VirtualRowMetaData {
 
   @observable record?: Record;
 
-  type: 'row' | 'group';
+  type: 'row' | 'group' | 'query-more';
 
   groupLevel?: number;
 
@@ -48,7 +48,7 @@ export default class VirtualRowMetaData {
     return result;
   }
 
-  constructor(store: TableStore, type: 'row' | 'group', prev?: VirtualRowMetaData, record?: Record) {
+  constructor(store: TableStore, type: VirtualRowMetaData['type'], prev?: VirtualRowMetaData, record?: Record) {
     this.store = store;
     this.type = type;
     this.prev = prev;

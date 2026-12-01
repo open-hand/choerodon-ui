@@ -16,10 +16,14 @@ timeline: true
 ---
 
 - 💄 `<pro>Board`: Improved the multi-language support for the Board interface text and default view name.
+- 💄 `<pro>Lov`: Tree dropdowns now support root pagination and `Load more` for async child nodes.
+- 💄 `<pro>Table`: Improved the placement of the button for loading the next page of child rows in tree tables.
 - 🐞 `<pro>Select`: Fixed an issue where a non-editable single-select Select with a selected value still displayed a text caret when focused.
 - 🐞 `<pro>PerformanceTable`: Fixed an issue where the horizontal scrollbar covered the `PerformanceTable` footer when `showScrollArrow` was enabled.
 - 🐞 `<pro>Board`: Fixed stale data after switching a Board custom table's dataSet and missing `onChange` when restoring the view with `autoQuery` disabled.
 - 🐞 `<pro>Table`: Fixed spurious overflow tooltips in Table with automatic row height, including on headers with help icons in Firefox.
+- 🐞 `<pro>Table`: Fixed a Table issue where the right fixed-column shadow was missing when data loading caused horizontal overflow and the scrollbar remained at the left edge.
+- 🐞 `<pro>Table`: Fixed an issue where a focused cell editor stayed in place while dragging a table row.
 
 ## 1.6.9
 

@@ -16,6 +16,7 @@ import { Draggable, DraggableProvided, DraggableStateSnapshot, Droppable, Droppa
 import classNames from 'classnames';
 import isFunction from 'lodash/isFunction';
 import Group from 'choerodon-ui/dataset/data-set/Group';
+import { CHILDREN_PAGE_INFO } from 'choerodon-ui/dataset/data-set/DataSet';
 import { pxToRem } from 'choerodon-ui/lib/_util/UnitConvertor';
 import ReactResizeObserver from 'choerodon-ui/lib/_util/resizeObserver';
 import ObserverCheckBox from '../check-box/CheckBox';
@@ -43,6 +44,7 @@ import { toTransformValue } from '../_util/transform';
 import { useRenderClone } from './hooks';
 import TableVirtualRow from './TableVirtualRow';
 import { cachedTypeIntlMap } from './SelectionTips';
+import ChildrenQueryButton from './ChildrenQueryButton';
 
 export interface TableTBodyProps extends ElementProps {
   lock?: ColumnLock | undefined;
@@ -179,6 +181,76 @@ function generateRow(props: GenerateRowProps): ReactElement {
   );
 }
 
+function appendChildrenQueryRow(rows: ReactNode[], props: GenerateRowProps): void {
+  const { tableStore, columnGroups, record, lock, statistics } = props;
+  const { dataSet, prefixCls, overflowX, virtualRowHeight, expandIconColumnIndex } = tableStore;
+  const pageInfo = record.getState(CHILDREN_PAGE_INFO);
+  if (dataSet.paging === false || !((pageInfo?.total ?? 0) > (record.children?.length ?? 0))) {
+    return;
+  }
+
+  const { leafs, leftLeafs, rightLeafs } = columnGroups;
+  const sticky = isStickySupport();
+  const fullColumnGroups = tableStore.columnGroups;
+  const treeColumn = fullColumnGroups.leafs[expandIconColumnIndex];
+  const treeColumnIndex = leafs.findIndex(({ key }) => key === treeColumn?.key);
+  const treeColumnLock = treeColumn && (fullColumnGroups.leftLeafs.includes(treeColumn) ? ColumnLock.left :
+    fullColumnGroups.rightLeafs.includes(treeColumn) ? ColumnLock.right : undefined);
+  const showButton = treeColumnIndex >= 0 && (sticky || !overflowX || treeColumnLock === lock);
+  const splitFixedColumns = sticky && overflowX && !lock;
+  const leftCount = splitFixedColumns ? leftLeafs.length : 0;
+  const centerEnd = leafs.length - (splitFixedColumns ? rightLeafs.length : 0);
+  const indent = pxToRem((tableStore.props.indentSize ?? 15) * (record.level + 1));
+  const renderCells = (start: number, end: number, fixed?: ColumnLock) => {
+    const buttonIndex = showButton && treeColumnIndex >= start && treeColumnIndex < end ? treeColumnIndex : end;
+    const renderCell = (from: number, to: number, withButton: boolean) => {
+      const style = fixed === ColumnLock.left ? { left: pxToRem(leafs[from].left, true) } :
+        fixed === ColumnLock.right ? { right: pxToRem(leafs[to - 1].right, true) } : undefined;
+      return (
+        <td
+          key={from}
+          className={classNames(`${prefixCls}-cell`, fixed && `${prefixCls}-cell-fix-${fixed}`)}
+          colSpan={to - from}
+          style={style}
+        >
+          {withButton && (
+            <div className={`${prefixCls}-cell-inner ${prefixCls}-cell-inner-row-height-fixed`}>
+              <span style={{ paddingLeft: indent }}>
+                <ChildrenQueryButton record={record} />
+              </span>
+            </div>
+          )}
+        </td>
+      );
+    };
+    return [
+      start < buttonIndex && renderCell(start, buttonIndex, false),
+      buttonIndex < end && renderCell(buttonIndex, end, true),
+    ];
+  };
+
+  rows.push(
+    <tr
+      key={`${record.key}-query-more`}
+      className={`${prefixCls}-row ${prefixCls}-row-query-more`}
+      style={{ height: pxToRem(virtualRowHeight, true) }}
+    >
+      {renderCells(0, leftCount, ColumnLock.left)}
+      {renderCells(leftCount, centerEnd)}
+      {renderCells(centerEnd, leafs.length, ColumnLock.right)}
+    </tr>,
+  );
+  if (statistics) {
+    const { lastRowMetaData, rowMetaData } = statistics;
+    const meta = new VirtualRowMetaData(tableStore, 'query-more', lastRowMetaData);
+    if (lastRowMetaData) {
+      lastRowMetaData.next = meta;
+    }
+    rowMetaData.push(meta);
+    statistics.lastRowMetaData = meta;
+  }
+}
+
 function renderExpandedRows(
   rowProps: GenerateRowProps,
 ): ReactNode[] {
@@ -195,6 +267,9 @@ function renderExpandedRows(
       index,
     });
   });
+  if (rowProps.parentExpanded && rowProps.isTree) {
+    appendChildrenQueryRow(rows, rowProps);
+  }
   return rows;
 }
 
@@ -270,6 +345,9 @@ function generateRowAndChildRows(rows: ReactNode[], props: GenerateRowProps): Re
         record,
       });
     });
+    if (showRemovedRow || !record.isRemoved) {
+      appendChildrenQueryRow(rows, props);
+    }
   }
   return rows;
 }
@@ -511,19 +589,6 @@ function getEmptyRow(props: GenerateSimpleRowsProps): ReactElement {
   );
 }
 
-function findRowMeta(rowMetaData: VirtualRowMetaData[], count: { index: number }): VirtualRowMetaData | undefined {
-  let { index } = count;
-  let meta = rowMetaData[index];
-  while (meta) {
-    if (meta.type === 'row') {
-      return meta;
-    }
-    index += 1;
-    count.index = index;
-    meta = rowMetaData[index];
-  }
-}
-
 const VirtualRows: FunctionComponent<RowsProps> = function VirtualRows(props) {
   const {
     lock, columnGroups, onClearCache, expandIconColumnIndex, tableStore, rowDragRender,
@@ -587,26 +652,24 @@ const VirtualRows: FunctionComponent<RowsProps> = function VirtualRows(props) {
   useEffect(action(() => {
     const { rowMetaData: oldRowMetaData, aggregation: tableAggregation } = tableStore;
     const { rowMetaData } = statistics;
-    if (oldRowMetaData) {
-      const count = { index: -1 };
-      oldRowMetaData.every(({ actualHeight, type, aggregation }) => {
-        if (type === 'group') {
-          return true;
+    const measuredHeights = new Map<Record, number>();
+    oldRowMetaData?.forEach(({ record, actualHeight, aggregation }) => {
+      if (record && actualHeight !== undefined && aggregation === tableAggregation) {
+        measuredHeights.set(record, actualHeight);
+      }
+    });
+    let firstUnmeasuredIndex = rowMetaData.length;
+    rowMetaData.forEach((meta, index) => {
+      if (meta.type === 'row' && meta.record) {
+        const height = measuredHeights.get(meta.record);
+        if (height !== undefined) {
+          meta.setHeight(height);
+        } else if (index < firstUnmeasuredIndex) {
+          firstUnmeasuredIndex = index;
         }
-        count.index += 1;
-        if (actualHeight !== undefined && aggregation === tableAggregation) {
-          const newMeta = findRowMeta(rowMetaData, count);
-          if (newMeta) {
-            newMeta.setHeight(actualHeight);
-            return true;
-          }
-        }
-        tableStore.lastMeasuredIndex = Math.max(count.index - 1, 0);
-        return false;
-      });
-    } else {
-      tableStore.lastMeasuredIndex = 0;
-    }
+      }
+    });
+    tableStore.lastMeasuredIndex = Math.max(firstUnmeasuredIndex - 1, 0);
     tableStore.rowMetaData = rowMetaData;
   }), [statistics, tableStore]);
 

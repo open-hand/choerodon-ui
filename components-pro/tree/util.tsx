@@ -8,6 +8,7 @@ export type IconType = React.ReactNode | ((props: TreeNodeProps) => React.ReactN
 
 export interface DataNode {
   children?: DataNode[];
+  record?: Record;
   key: string | number;
   eventKey: string | number;
   title?: React.ReactNode;

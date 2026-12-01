@@ -13,7 +13,7 @@ import C7NTree, {
   TreeProps as C7NTreeProps,
 } from 'choerodon-ui/lib/tree';
 import { CheckInfo } from 'choerodon-ui/lib/rc-components/tree/Tree';
-import { QUERY_CANCELABLE } from 'choerodon-ui/dataset/data-set/DataSet';
+import { CHILDREN_PAGE_INFO, QUERY_CANCELABLE } from 'choerodon-ui/dataset/data-set/DataSet';
 import autobind from '../_util/autobind';
 import DataSet from '../data-set/DataSet';
 import Record from '../data-set/Record';
@@ -448,7 +448,9 @@ export default class Tree extends Component<TreeProps> {
     const promises: Promise<any>[] = [];
     if (async && dataSet) {
       const { record } = event.props;
-      promises.push(dataSet.queryMoreChild(record, dataSet.currentPage));
+      if (record && (!dataSet.paging || !record.getState(CHILDREN_PAGE_INFO))) {
+        promises.push(dataSet.queryMoreChild(record, dataSet.paging ? 1 : dataSet.currentPage));
+      }
     }
     if (loadData) {
       promises.push(loadData(event));

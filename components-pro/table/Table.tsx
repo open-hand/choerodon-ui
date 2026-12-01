@@ -15,6 +15,7 @@ import attempt from 'lodash/attempt';
 import isFunction from 'lodash/isFunction';
 import { action, isArrayLike, runInAction, toJS } from 'mobx';
 import {
+  BeforeCapture,
   DragDropContext,
   DragDropContextProps,
   DraggableProps,
@@ -1145,7 +1146,13 @@ export default class Table extends DataSetComponent<TableProps> {
     this.setScrollTop(0);
     raf(() => {
       const { tableBodyWrap } = this;
-      this.setScrollLeft(tableBodyWrap ? tableBodyWrap.scrollLeft : 0);
+      const scrollLeft = tableBodyWrap ? tableBodyWrap.scrollLeft : 0;
+      if (scrollLeft === this.lastScrollLeft) {
+        // 数据加载后，横向滚动范围可能变化，但滚动位置不变。
+        this.setScrollPositionClassName();
+      } else {
+        this.setScrollLeft(scrollLeft);
+      }
     });
     this.initDefaultExpandedRows();
     this.clearClipboard();
@@ -2589,21 +2596,35 @@ export default class Table extends DataSetComponent<TableProps> {
 
   @autobind
   @action
+  handleBeforeDragCapture(before: BeforeCapture): void {
+    const { dragDropContextProps } = this.props;
+    const { currentEditorName, editors, inlineEdit } = this.tableStore;
+    if (currentEditorName) {
+      const editor = editors.get(currentEditorName);
+      if (editor) {
+        editor.blur();
+        if (!inlineEdit && editor.cellNode) {
+          editor.hideEditor();
+        }
+      }
+    }
+    dragDropContextProps?.onBeforeCapture?.(before);
+  }
+
+  @autobind
+  @action
   handleDragStart(initial: DragStart, provided: ResponderProvided): void {
     const { dragDropContextProps } = this.props;
-    const { rowMetaData, isTree, currentEditorName } = this.tableStore;
+    const { rowMetaData, isTree } = this.tableStore;
     if (isTree && rowMetaData) {
       const { source } = initial;
-      const currentRecord = rowMetaData[source.index].record;
+      const currentRecord = rowMetaData.filter(meta => meta.type === 'row')[source.index]?.record;
       if (currentRecord && currentRecord.children && currentRecord.children.length) {
         currentRecord.isExpanded = false;
       }
     }
     if (dragDropContextProps && dragDropContextProps.onDragStart) {
       dragDropContextProps.onDragStart(initial, provided);
-    }
-    if (currentEditorName) {
-      this.tableStore.blurEditor();
     }
   }
 
@@ -2617,8 +2638,9 @@ export default class Table extends DataSetComponent<TableProps> {
     const { parentField, idField, childrenField } = dataSet.props;
     const { onDragEnd, onDragEndBefore, dragDropContextProps, multiDragSelectMode, rowDragRender } = this.props;
     let resultBefore: DropResult | undefined = resultDrag;
-    const recordFromIndex = rowMetaData ? rowMetaData[resultBefore.source.index].record?.index : undefined;
-    const recordToIndex = rowMetaData && resultBefore.destination ? rowMetaData[resultBefore.destination.index].record?.index : undefined;
+    const dragRowMetaData = isTree ? rowMetaData?.filter(meta => meta.type === 'row') : rowMetaData;
+    const recordFromIndex = dragRowMetaData?.[resultBefore.source.index]?.record?.index;
+    const recordToIndex = resultBefore.destination ? dragRowMetaData?.[resultBefore.destination.index]?.record?.index : undefined;
     if (clipboard && clipboard.copy) {
       this.clearClipboard();
     }
@@ -2631,9 +2653,9 @@ export default class Table extends DataSetComponent<TableProps> {
         resultBefore = result;
       }
     }
-    if (resultBefore && isTree && rowMetaData) {
+    if (resultBefore && isTree && dragRowMetaData) {
       const { destination, source, combine } = resultBefore;
-      const currentRecord = rowMetaData[source.index].record;
+      const currentRecord = dragRowMetaData[source.index]?.record;
       if (currentRecord) {
         // 平铺数据
         if (!childrenField && parentField && idField) {
@@ -2644,8 +2666,8 @@ export default class Table extends DataSetComponent<TableProps> {
             parentRecord.isExpanded = true;
           }
           // 拖拽排序更新
-          if (destination && destination.index !== source.index && rowMetaData) {
-            const destinationRecord = rowMetaData[destination.index].record;
+          if (destination && destination.index !== source.index) {
+            const destinationRecord = dragRowMetaData[destination.index]?.record;
             if (destinationRecord) {
               const { parent } = destinationRecord;
               if (parent) {
@@ -2679,8 +2701,8 @@ export default class Table extends DataSetComponent<TableProps> {
             parentRecord.isExpanded = true;
           }
           // 拖拽排序更新
-          if (destination && destination.index !== source.index && rowMetaData) {
-            const destinationRecord = rowMetaData[destination.index].record;
+          if (destination && destination.index !== source.index) {
+            const destinationRecord = dragRowMetaData[destination.index]?.record;
             if (destinationRecord) {
               const { parent } = destinationRecord;
               if (parent) {
@@ -2896,6 +2918,7 @@ export default class Table extends DataSetComponent<TableProps> {
       return (
         <DragDropContext
           {...dragDropContextProps}
+          onBeforeCapture={this.handleBeforeDragCapture}
           onDragStart={this.handleDragStart}
           onDragUpdate={this.handleDragUpdate}
           onDragEnd={this.handleDragEnd}
