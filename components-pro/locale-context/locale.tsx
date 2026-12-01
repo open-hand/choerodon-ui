@@ -355,6 +355,7 @@ export interface Locale extends DataSetLocale {
   };
   Lov: {
     choose: string;
+    load_more: string;
     selection_tips: string;
     non_conformity_warning: string;
   };

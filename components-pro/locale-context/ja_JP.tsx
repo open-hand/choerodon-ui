@@ -354,6 +354,7 @@ const locale: Locale = {
   },
   Lov: {
     choose: '選択してください',
+    load_more: 'さらに読み込む',
     selection_tips: '{count} データがチェックされました',
     non_conformity_warning: 'この値のセットは値のセットの詳細な値のセットの仕様の要求を示すことができません、システム管理者に連絡して処理してください!',
   },

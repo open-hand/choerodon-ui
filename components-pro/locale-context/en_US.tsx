@@ -351,6 +351,7 @@ const locale: Locale = {
   },
   Lov: {
     choose: 'Choose',
+    load_more: 'Load more',
     selection_tips: '{count} data selected',
     non_conformity_warning: 'This value set does not meet the requirements of the detailed value set specification of the displayable value set value, please contact the system administrator to deal with it!',
   },

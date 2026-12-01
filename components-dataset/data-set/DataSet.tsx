@@ -1429,17 +1429,20 @@ export default class DataSet extends EventManager {
 
   async doQueryMoreChild(parent: Record, page, params?: object): Promise<any> {
     const data = await this.read(page, params, true, undefined, true);
-    const { dataKey, totalKey } = this;
-    const dataLength: number = generateResponseData(data, dataKey).length;
-    const total: number | undefined = ObjectChainValue.get(data, totalKey) || dataLength;
-    parent.setState(CHILDREN_PAGE_INFO, { currentPage: page, total });
+    if (!data || !this.records.includes(parent)) {
+      return data;
+    }
+    const { dataKey, totalKey, countKey } = this;
+    const dataLength = generateResponseData(data, dataKey).length;
+    const pageInfo = { currentPage: page, total: ObjectChainValue.get(data, totalKey) ?? dataLength };
+    parent.setState(CHILDREN_PAGE_INFO, pageInfo);
     this.appendDataFromResponse(data, parent);
-    if (data) {
-      const { counting, totalKey } = this;
-      if (totalKey && counting) {
-        const count = await counting;
-        if (count !== undefined) {
-          data[totalKey] = count;
+    if (totalKey && ObjectChainValue.get(data, countKey) === 'Y') {
+      const count = ObjectChainValue.get(await this.count(page, params), totalKey);
+      if (count !== undefined) {
+        data[totalKey] = count;
+        if (parent.getState(CHILDREN_PAGE_INFO)?.currentPage === page) {
+          parent.setState(CHILDREN_PAGE_INFO, { currentPage: page, total: count });
         }
       }
     }
@@ -3361,7 +3364,7 @@ Then the query method will be auto invoke.`,
               }
               const { countKey } = this;
               const needCount: boolean = ObjectChainValue.get(result, countKey) === 'Y';
-              if (needCount) {
+              if (needCount && !queryChildren) {
                 this.counting = this.count(page, params)
                   .then(action((countResult: object) => {
                     const { totalKey } = this;

@@ -351,6 +351,7 @@ const locale: Locale = {
   },
   Lov: {
     choose: '请选择',
+    load_more: '加载更多',
     selection_tips: '已勾选 {count} 条数据',
     non_conformity_warning: '此值集不符合可展示值集值详细的值集规范要求，请联系系统管理员去处理！',
   },

@@ -15,6 +15,7 @@ import { pxToRem, scaleSize, toPx } from 'choerodon-ui/lib/_util/UnitConvertor';
 import measureScrollbar from 'choerodon-ui/lib/_util/measureScrollbar';
 import KeyCode from 'choerodon-ui/lib/_util/KeyCode';
 import { Size } from 'choerodon-ui/lib/_util/enum';
+import { CHILDREN_PAGE_INFO } from 'choerodon-ui/dataset/data-set/DataSet';
 import { LovConfig as DataSetLovConfig, LovConfigItem } from 'choerodon-ui/dataset/interface';
 import { LovViewTarget } from 'choerodon-ui/lib/configure';
 import { C7nTreeNodeProps } from 'choerodon-ui/lib/tree';
@@ -32,9 +33,9 @@ import ObserverSelect, {
   SearchMatcher,
   Select,
   SelectProps,
-  MORE_KEY,
 } from '../select/Select';
 import Option from '../option/Option';
+import Pagination from '../pagination';
 import { SelectionMode, TableMode, TableQueryBarType } from '../table/enum';
 import { CheckedStrategy, DataSetSelection, DataSetStatus, RecordStatus } from '../data-set/enum';
 import { PopupSearchMode, SearchAction, ViewMode } from './enum';
@@ -51,9 +52,11 @@ import { TriggerViewMode } from '../trigger-field/TriggerField';
 import mergeProps from '../_util/mergeProps';
 import { getRecords } from './SelectionList';
 import Tree, { defaultRenderer } from '../tree';
-import { getTreeNodes } from '../tree/util';
+import { DataNode, getTreeNodes } from '../tree/util';
 import Output from '../output';
 import { Tooltip as TextTooltip } from '../core/enum';
+
+const CHILDREN_PAGE_QUERYING = '__LOV_CHILDREN_PAGE_QUERYING__';
 
 export type Events = { [key: string]: Function };
 
@@ -437,10 +440,7 @@ export default class Lov extends Select<LovProps> {
   handleTreeSelect(_selectedKeys: Key[], { node }: any) {
     const { options } = this;
     const { record } = node;
-    if (!record || node.key === MORE_KEY) {
-      if (node.key === MORE_KEY) {
-        options.queryMore(options.currentPage + 1);
-      }
+    if (!record) {
       return;
     }
     const selectedRecords = this.multiple ? options.treeSelected : record;
@@ -476,6 +476,55 @@ export default class Lov extends Select<LovProps> {
     }
   }
 
+  async queryMoreTreeChildren(parent: Record) {
+    if (parent.getState(CHILDREN_PAGE_QUERYING)) {
+      return;
+    }
+    const { currentPage = 1 } = parent.getState(CHILDREN_PAGE_INFO) || {};
+    parent.setState(CHILDREN_PAGE_QUERYING, true);
+    try {
+      await parent.dataSet.queryMoreChild(parent, currentPage + 1);
+    } finally {
+      parent.setState(CHILDREN_PAGE_QUERYING, false);
+    }
+  }
+
+  appendTreePagingNodes(nodes: DataNode[], treePrefix: string) {
+    nodes.forEach(node => {
+      const { record, children } = node;
+      if (children) {
+        this.appendTreePagingNodes(children, treePrefix);
+      }
+      if (record && !node.isLeaf) {
+        const { total = 0 } = record.getState(CHILDREN_PAGE_INFO) || {};
+        if (total > (record.children?.length || 0)) {
+          const key = `__LOV_MORE_CHILDREN_${record.id}__`;
+          node.children = (children || []).concat({
+            key,
+            eventKey: key,
+            className: `${treePrefix}-node`,
+            checkable: false,
+            selectable: false,
+            isLeaf: true,
+            title: (
+              <Button
+                funcType={FuncType.link}
+                color={ButtonColor.primary}
+                loading={record.getState(CHILDREN_PAGE_QUERYING)}
+                onClick={event => {
+                  event.stopPropagation();
+                  return this.queryMoreTreeChildren(record).catch(noop);
+                }}
+              >
+                {$l('Lov', 'load_more')}
+              </Button>
+            ),
+          });
+        }
+      }
+    });
+  }
+
   getTreeMenu(): ReactNode {
     const {
       options,
@@ -486,7 +535,8 @@ export default class Lov extends Select<LovProps> {
     const menuPrefixCls = this.getMenuPrefixCls();
     const config = this.getConfig() as LovConfig | undefined;
     const tableProps = this.getTableProps(config && config.tableProps);
-    const { treeAsync = config && config.delayLoad === 'Y', treeLoadData } = tableProps;
+    const { treeAsync = config && config.delayLoad === 'Y', treeLoadData, pagination } = tableProps;
+    const paging = pagination !== false && options.paging;
     const { expandFlag } = config || {};
     const treePrefix = `${this.prefixCls}-lov-tree-menu`;
     const mainField = this.props.popupMainField || textField || (config && config.textField) || '';
@@ -518,15 +568,6 @@ export default class Lov extends Select<LovProps> {
     const selectedKeys = options.reduce<Key[]>((keys, record) => (
       this.isSelected(record) ? keys.concat(String(idField ? record.get(idField) : record.key)) : keys
     ), []);
-    if (!options.treeData.length) {
-      return (
-        <div className={menuPrefixCls}>
-          <div className={`${menuPrefixCls}-item ${menuPrefixCls}-item-disabled`}>
-            {this.loading ? ' ' : this.getNotFoundContent()}
-          </div>
-        </div>
-      );
-    }
     const treeData = getTreeNodes(
       options,
       options.treeData,
@@ -572,38 +613,53 @@ export default class Lov extends Select<LovProps> {
       treeAsync || !!treeLoadData,
       textField,
     ) || [];
-    if (options.paging && options.currentPage < options.totalPage) {
-      treeData.push({
-        key: MORE_KEY,
-        eventKey: MORE_KEY,
-        title: <Spin style={{ left: 0 }} size={Size.small}>{this.getPagingOptionContent()}</Spin>,
-        className: `${menuPrefixCls}-item ${menuPrefixCls}-item-more`,
-        checkable: false,
-        selectable: true,
-        isLeaf: true,
-      });
+    if (paging && treeAsync) {
+      this.appendTreePagingNodes(treeData, treePrefix);
     }
     return (
-      <Tree
-        ref={this.saveMenu}
-        dataSet={options}
-        treeData={treeData}
-        ripple
-        onMouseDown={preventDefault}
-        onSelect={this.handleTreeSelect}
-        style={dropdownMenuStyle}
-        selectable={!this.multiple}
-        checkable={this.multiple}
-        checkedKeys={this.multiple ? selectedKeys : undefined}
-        onCheck={this.multiple ? (_keys, event) => this.handleTreeSelect([], event) : undefined}
-        focusable={false}
-        defaultExpandAll={expandFlag === 'Y'}
-        selectedKeys={selectedKeys}
-        className={classNames(menuPrefixCls, treePrefix)}
-        multiple={this.multiple}
-        async={treeAsync}
-        loadData={treeLoadData && ((event: any) => treeLoadData({ record: event.props.record, dataSet: options }))}
-      />
+      <>
+        {treeData.length ? (
+          <Tree
+            ref={this.saveMenu}
+            dataSet={options}
+            treeData={treeData}
+            ripple
+            onMouseDown={preventDefault}
+            onSelect={this.handleTreeSelect}
+            style={dropdownMenuStyle}
+            selectable={!this.multiple}
+            checkable={this.multiple}
+            checkedKeys={this.multiple ? selectedKeys : undefined}
+            onCheck={this.multiple ? (_keys, event) => this.handleTreeSelect([], event) : undefined}
+            focusable={false}
+            defaultExpandAll={expandFlag === 'Y'}
+            selectedKeys={selectedKeys}
+            className={classNames(menuPrefixCls, treePrefix)}
+            multiple={this.multiple}
+            async={treeAsync}
+            loadData={treeLoadData && ((event: any) => treeLoadData({ record: event.props.record, dataSet: options }))}
+          />
+        ) : (
+          <div className={menuPrefixCls}>
+            <div className={`${menuPrefixCls}-item ${menuPrefixCls}-item-disabled`}>
+              {this.loading ? ' ' : this.getNotFoundContent()}
+            </div>
+          </div>
+        )}
+        {paging && (
+          <div className={`${this.prefixCls}-lov-popup-list-pagination`} onMouseDown={preventDefault}>
+            <Pagination
+              {...(pagination || {})}
+              dataSet={options}
+              simple={false}
+              showPager={false}
+              showSizeChanger={false}
+              showQuickJumper={false}
+              showTotal
+            />
+          </div>
+        )}
+      </>
     );
   }
 
