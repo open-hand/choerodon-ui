@@ -23,6 +23,7 @@ timeline: true
 - 🐞 `<pro>Board`: Fixed stale data after switching a Board custom table's dataSet and missing `onChange` when restoring the view with `autoQuery` disabled.
 - 🐞 `<pro>Table`: Fixed spurious overflow tooltips in Table with automatic row height, including on headers with help icons in Firefox.
 - 🐞 `<pro>Table`: Fixed a Table issue where the right fixed-column shadow was missing when data loading caused horizontal overflow and the scrollbar remained at the left edge.
+- 🐞 `<pro>Table`: Fixed an issue where a focused cell editor stayed in place while dragging a table row.
 
 ## 1.6.9
 

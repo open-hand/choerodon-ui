@@ -15,6 +15,7 @@ import attempt from 'lodash/attempt';
 import isFunction from 'lodash/isFunction';
 import { action, isArrayLike, runInAction, toJS } from 'mobx';
 import {
+  BeforeCapture,
   DragDropContext,
   DragDropContextProps,
   DraggableProps,
@@ -2595,9 +2596,26 @@ export default class Table extends DataSetComponent<TableProps> {
 
   @autobind
   @action
+  handleBeforeDragCapture(before: BeforeCapture): void {
+    const { dragDropContextProps } = this.props;
+    const { currentEditorName, editors, inlineEdit } = this.tableStore;
+    if (currentEditorName) {
+      const editor = editors.get(currentEditorName);
+      if (editor) {
+        editor.blur();
+        if (!inlineEdit && editor.cellNode) {
+          editor.hideEditor();
+        }
+      }
+    }
+    dragDropContextProps?.onBeforeCapture?.(before);
+  }
+
+  @autobind
+  @action
   handleDragStart(initial: DragStart, provided: ResponderProvided): void {
     const { dragDropContextProps } = this.props;
-    const { rowMetaData, isTree, currentEditorName } = this.tableStore;
+    const { rowMetaData, isTree } = this.tableStore;
     if (isTree && rowMetaData) {
       const { source } = initial;
       const currentRecord = rowMetaData.filter(meta => meta.type === 'row')[source.index]?.record;
@@ -2607,9 +2625,6 @@ export default class Table extends DataSetComponent<TableProps> {
     }
     if (dragDropContextProps && dragDropContextProps.onDragStart) {
       dragDropContextProps.onDragStart(initial, provided);
-    }
-    if (currentEditorName) {
-      this.tableStore.blurEditor();
     }
   }
 
@@ -2903,6 +2918,7 @@ export default class Table extends DataSetComponent<TableProps> {
       return (
         <DragDropContext
           {...dragDropContextProps}
+          onBeforeCapture={this.handleBeforeDragCapture}
           onDragStart={this.handleDragStart}
           onDragUpdate={this.handleDragUpdate}
           onDragEnd={this.handleDragEnd}
