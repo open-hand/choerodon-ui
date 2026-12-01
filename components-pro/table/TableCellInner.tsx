@@ -73,7 +73,6 @@ import { defaultOutputRenderer } from '../output/utils';
 import { iteratorReduce } from '../_util/iteratorUtils';
 import { Group } from '../data-set/DataSet';
 import { TooltipProps } from '../tooltip/Tooltip';
-import ChildrenQueryButton from './ChildrenQueryButton';
 import ColumnGroup from './ColumnGroup';
 import Icon from '../icon';
 import Tooltip from '../tooltip';
@@ -909,14 +908,6 @@ const TableCellInner: FunctionComponent<TableCellInnerProps> = function TableCel
     </span>
   );
 
-  const queryMoreButton = children && (
-    <ChildrenQueryButton
-      record={record}
-      expanded={tableStore.isRowExpanded(record)}
-      style={prefixStyle}
-    />
-  );
-
   const output: ReactNode = (
     <span
       key="output"
@@ -929,7 +920,6 @@ const TableCellInner: FunctionComponent<TableCellInnerProps> = function TableCel
     <>
       {dragCountNode}
       {prefix}
-      {queryMoreButton}
       {
         highlight ? (column.highlightRenderer || tableStore.cellHighlightRenderer)(transformHighlightProps(highlight, {
           dataSet,

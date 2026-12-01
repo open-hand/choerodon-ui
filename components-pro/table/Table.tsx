@@ -2600,7 +2600,7 @@ export default class Table extends DataSetComponent<TableProps> {
     const { rowMetaData, isTree, currentEditorName } = this.tableStore;
     if (isTree && rowMetaData) {
       const { source } = initial;
-      const currentRecord = rowMetaData[source.index].record;
+      const currentRecord = rowMetaData.filter(meta => meta.type === 'row')[source.index]?.record;
       if (currentRecord && currentRecord.children && currentRecord.children.length) {
         currentRecord.isExpanded = false;
       }
@@ -2623,8 +2623,9 @@ export default class Table extends DataSetComponent<TableProps> {
     const { parentField, idField, childrenField } = dataSet.props;
     const { onDragEnd, onDragEndBefore, dragDropContextProps, multiDragSelectMode, rowDragRender } = this.props;
     let resultBefore: DropResult | undefined = resultDrag;
-    const recordFromIndex = rowMetaData ? rowMetaData[resultBefore.source.index].record?.index : undefined;
-    const recordToIndex = rowMetaData && resultBefore.destination ? rowMetaData[resultBefore.destination.index].record?.index : undefined;
+    const dragRowMetaData = isTree ? rowMetaData?.filter(meta => meta.type === 'row') : rowMetaData;
+    const recordFromIndex = dragRowMetaData?.[resultBefore.source.index]?.record?.index;
+    const recordToIndex = resultBefore.destination ? dragRowMetaData?.[resultBefore.destination.index]?.record?.index : undefined;
     if (clipboard && clipboard.copy) {
       this.clearClipboard();
     }
@@ -2637,9 +2638,9 @@ export default class Table extends DataSetComponent<TableProps> {
         resultBefore = result;
       }
     }
-    if (resultBefore && isTree && rowMetaData) {
+    if (resultBefore && isTree && dragRowMetaData) {
       const { destination, source, combine } = resultBefore;
-      const currentRecord = rowMetaData[source.index].record;
+      const currentRecord = dragRowMetaData[source.index]?.record;
       if (currentRecord) {
         // 平铺数据
         if (!childrenField && parentField && idField) {
@@ -2650,8 +2651,8 @@ export default class Table extends DataSetComponent<TableProps> {
             parentRecord.isExpanded = true;
           }
           // 拖拽排序更新
-          if (destination && destination.index !== source.index && rowMetaData) {
-            const destinationRecord = rowMetaData[destination.index].record;
+          if (destination && destination.index !== source.index) {
+            const destinationRecord = dragRowMetaData[destination.index]?.record;
             if (destinationRecord) {
               const { parent } = destinationRecord;
               if (parent) {
@@ -2685,8 +2686,8 @@ export default class Table extends DataSetComponent<TableProps> {
             parentRecord.isExpanded = true;
           }
           // 拖拽排序更新
-          if (destination && destination.index !== source.index && rowMetaData) {
-            const destinationRecord = rowMetaData[destination.index].record;
+          if (destination && destination.index !== source.index) {
+            const destinationRecord = dragRowMetaData[destination.index]?.record;
             if (destinationRecord) {
               const { parent } = destinationRecord;
               if (parent) {
