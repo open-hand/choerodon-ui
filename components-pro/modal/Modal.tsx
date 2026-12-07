@@ -150,7 +150,7 @@ export default class Modal extends ViewComponent<ModalProps> {
 
   static open;
 
-  static preview;
+  static preview: typeof import('./preview').default;
 
   static confirm;
 

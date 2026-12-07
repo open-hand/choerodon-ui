@@ -37,6 +37,7 @@ title: Picture
 | sources | 根据媒体查询显示不同的图片，IE 不支持，[Source](#Source) | Source[] |   |
 | children | 代替图片渲染 | ReactNode |   |
 | onBeforeClick | 点击事件前(图片预览前)执行, 返回值为 false 时, 不执行默认预览 | () => (Promise<boolean \| void> \| boolean \| void) |  |
+| wheelMode | 弹窗预览的滚轮行为。`auto` 下单图缩放，多图默认切图，点击缩放按钮后滚轮缩放，切图后恢复滚轮切图。`zoom` 只缩放；`switch` 只切图，单图时无操作。按钮仍可正常使用。 | 'auto' \| 'zoom' \| 'switch' | 继承 Provider，否则为 'auto' |
 
 ### Picture.Provider
  
@@ -45,6 +46,9 @@ title: Picture
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | modalProps | 图片预览弹窗属性，详情见 [ModalProps](/components/modal/#Modal) | ModalProps |  |
+| wheelMode | 分组预览的滚轮行为；打开预览的 Picture 可覆盖此值，点击和通过 ref 调用 `preview()` 均生效。 | 'auto' \| 'zoom' \| 'switch' | 'auto' |
+
+例如，`<Picture.Provider wheelMode="zoom">` 让组内预览默认只用滚轮缩放。
 
 ### Picture.Context
  
@@ -52,7 +56,7 @@ title: Picture
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| preview(index) | 打开预览 | Function |  |
+| preview(index, modalProps?, wheelMode?) | 从指定索引打开预览；可覆盖 Provider 的弹窗属性和滚轮模式。 | Function |  |
 
 ### ObjectFit
 

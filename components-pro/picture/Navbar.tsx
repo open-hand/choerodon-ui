@@ -58,14 +58,18 @@ const Navbar: FunctionComponent<NavbarProps> = function Navbar(props) {
 
   useEffect(() => {
     const { current } = containerRef;
-    if (current) {
-      const { clientWidth } = current;
-      const max = Math.floor(clientWidth / (SIZE + GUTTER));
-      setMAX(max);
-      const width = max * (SIZE + GUTTER);
-      Object.assign(current.style, { width: `${width}px` });
+    if (!current) return undefined;
 
-    }
+    const measure = () => {
+      current.style.width = '';
+      const max = Math.floor(current.clientWidth / (SIZE + GUTTER));
+      current.style.width = `${max * (SIZE + GUTTER)}px`;
+      setMAX(max);
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, []);
 
   const { prefixCls, value, list, onChange } = props;
@@ -74,13 +78,13 @@ const Navbar: FunctionComponent<NavbarProps> = function Navbar(props) {
   const disabled = length <= 1;
   const handlePrev = useCallback(() => {
     if (value === 0) {
-      const newIndex = list.length - 1;
+      const newIndex = length - 1;
       onChange(newIndex);
     } else {
       const newIndex = value - 1;
       onChange(newIndex);
     }
-  }, [length, value]);
+  }, [length, value, onChange]);
   const handleNext = useCallback(() => {
     if (value === length - 1) {
       onChange(0);
@@ -88,7 +92,7 @@ const Navbar: FunctionComponent<NavbarProps> = function Navbar(props) {
       const newIndex = value + 1;
       onChange(newIndex);
     }
-  }, [length, value]);
+  }, [length, value, onChange]);
   useEffect(() => {
     const { current } = containerRef;
     const currentLeft = current?.scrollLeft || 0;
@@ -144,7 +148,7 @@ const Navbar: FunctionComponent<NavbarProps> = function Navbar(props) {
       <div
         ref={containerRef}
         className={`${navBarPrefixCls}-scroll-container`}
-        style={{justifyContent: length > MAX ? 'flex-start' : 'center'}}
+        style={{ justifyContent: length > MAX ? 'flex-start' : 'center' }}
         onMouseDown={stopPropagation}
       >
         <div className={`${navBarPrefixCls}-scroll`}>
