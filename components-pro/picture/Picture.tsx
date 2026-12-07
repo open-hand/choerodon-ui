@@ -33,6 +33,8 @@ import Spin from '../spin';
 
 export type ImageStatus = 'loaded' | 'error' | 'empty' | 'loading';
 
+export type WheelMode = 'auto' | 'zoom' | 'switch';
+
 export interface PictureProps extends ImgHTMLAttributes<HTMLImageElement> {
   prefixCls?: string;
   width?: number;
@@ -58,6 +60,7 @@ export interface PictureProps extends ImgHTMLAttributes<HTMLImageElement> {
    * @returns 返回值为 false 时, 不执行默认预览
    */
   onBeforeClick?: () => (Promise<boolean | void> | boolean | void);
+  wheelMode?: WheelMode;
 }
 
 export interface PictureRef {
@@ -71,14 +74,14 @@ export interface OldPropsRef {
 }
 
 export interface PictureForwardRef {
-  preview();
+  preview(): void;
 
   getImage(): HTMLImageElement | null;
 }
 
 function Picture(props: PictureProps, ref: Ref<PictureForwardRef>) {
   const {
-    src, downloadUrl, previewUrl, previewTarget, lazy, className, width, height, prefixCls, style, sources, alt, title, block = true, preview = true, modalProps,
+    src, downloadUrl, previewUrl, previewTarget, lazy, className, width, height, prefixCls, style, sources, alt, title, block = true, preview = true, modalProps, wheelMode,
     objectFit = 'fill', objectPosition = 'center', status: propStatus, border, index, onClick, children, onPreview, onBeforeClick = noop, ...rest
   } = props;
   const url = previewUrl || src;
@@ -94,15 +97,15 @@ function Picture(props: PictureProps, ref: Ref<PictureForwardRef>) {
   const handlePreview = useCallback(() => {
     if (preview && !previewTarget && status === 'loaded' && url) {
       if (context && isNumber(index)) {
-        context.preview(index, modalProps);
+        context.preview(index, modalProps, wheelMode);
       } else {
-        modalPreview({ list: [{ src: url, downloadUrl }] }, modalProps);
+        modalPreview({ list: [{ src: url, downloadUrl }], wheelMode }, modalProps);
       }
       if (onPreview) {
         onPreview();
       }
     }
-  }, [context, index, preview, previewTarget, status, url, downloadUrl, onPreview]);
+  }, [context, index, preview, previewTarget, status, url, downloadUrl, onPreview, modalProps, wheelMode]);
   const handleClick = useCallback(async (e) => {
     const result = await onBeforeClick();
     if (result !== false) {

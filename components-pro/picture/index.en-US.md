@@ -36,6 +36,7 @@ title: Picture
 | sources | 根据媒体查询显示不同的图片，IE 不支持，[Source](#Source) | Source[] |   |
 | children | 代替图片渲染 | ReactNode |   |
 | onBeforeClick | 点击事件前(图片预览前)执行, 返回值为 false 时, 不执行默认预览 | () => (Promise<boolean \| void> \| boolean \| void) |  |
+| wheelMode | Wheel behavior in the preview dialog. In `auto`, the wheel zooms a single image. With multiple images it switches images until a zoom button is used; navigating restores switching. `zoom` always zooms. `switch` only navigates and does nothing with a single image. Buttons are unaffected. | 'auto' \| 'zoom' \| 'switch' | Inherited from Provider, otherwise 'auto' |
 
 ### Picture.Provider
  
@@ -44,6 +45,9 @@ title: Picture
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | modalProps | 图片预览弹窗属性，详情见 [ModalProps](/components/modal/#Modal) | ModalProps |  |
+| wheelMode | Default wheel behavior for the group. The Picture opening the preview can override it, whether opened by click or via its ref's `preview()` method. | 'auto' \| 'zoom' \| 'switch' | 'auto' |
+
+For example, `<Picture.Provider wheelMode="zoom">` makes the wheel zoom by default throughout the group.
 
 ### Picture.Context
  
@@ -51,7 +55,7 @@ title: Picture
 
 | 属性 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| preview(index) | 打开预览 | Function |  |
+| preview(index, modalProps?, wheelMode?) | Open the preview at the given index, optionally overriding the Provider's modal props and wheel mode. | Function |  |
 
 ### ObjectFit
 

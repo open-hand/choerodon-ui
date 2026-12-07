@@ -4,7 +4,7 @@ import isString from 'lodash/isString';
 import ConfigContext from 'choerodon-ui/lib/config-provider/ConfigContext';
 import Button from '../button/Button';
 import { FuncType } from '../button/enum';
-import Picture, { PictureForwardRef, PictureRef } from './Picture';
+import Picture, { PictureForwardRef, PictureRef, WheelMode } from './Picture';
 import { ModalChildrenProps } from '../modal/interface';
 import transform, { toTransformValue } from '../_util/transform';
 import EventManager from '../_util/EventManager';
@@ -18,6 +18,7 @@ export interface PictureViewerProps {
   prefixCls?: string;
   list: (string | PictureRef)[];
   defaultIndex?: number;
+  wheelMode?: WheelMode;
 }
 
 const scaleSteps: number[] = [
@@ -35,7 +36,7 @@ function getPreviewItem(item: string | PictureRef): PictureRef {
 }
 
 const PictureViewer: FunctionComponent<PictureViewerProps & { modal?: ModalChildrenProps }> = function PictureViewer(props) {
-  const { list, defaultIndex = 0, prefixCls, modal } = props;
+  const { list, defaultIndex = 0, wheelMode = 'auto', prefixCls, modal } = props;
   const { getProPrefixCls } = useContext(ConfigContext);
   const pictureRef = useRef<PictureForwardRef | null>(null);
   const transformTargetRef = useRef<HTMLDivElement | null>(null);
@@ -61,7 +62,7 @@ const PictureViewer: FunctionComponent<PictureViewerProps & { modal?: ModalChild
     setTranslate([0, 0]);
     setRotate(0);
     setScale(undefined);
-  }, [isZoomMode]);
+  }, [isZoomMode, list.length]);
   const getImageNaturalScale = useCallback((): number => {
     const { current } = pictureRef;
     if (current) {
@@ -87,8 +88,8 @@ const PictureViewer: FunctionComponent<PictureViewerProps & { modal?: ModalChild
     return getImageNaturalScale();
   }, [getImageNaturalScale, scale]);
   const customizedPrefixCls = getProPrefixCls('picture-viewer', prefixCls);
-  const handlePrev = useCallback(() => handleIndexChange(index - 1), [index, isZoomMode]);
-  const handleNext = useCallback(() => handleIndexChange(index + 1), [index, isZoomMode]);
+  const handlePrev = useCallback(() => handleIndexChange(index - 1), [index, handleIndexChange]);
+  const handleNext = useCallback(() => handleIndexChange(index + 1), [index, handleIndexChange]);
   const handleClose = useCallback(() => modal && modal.close(), []);
   const handleRotateLeft = useCallback(() => setRotate((rotate - 90) % 360), [rotate]);
   const handleRotateRight = useCallback(() => setRotate((rotate + 90) % 360), [rotate]);
@@ -114,12 +115,14 @@ const PictureViewer: FunctionComponent<PictureViewerProps & { modal?: ModalChild
   }, [getCurrentScale, setScale, isZoomMode]);
   const throttleWheel = useMemo(() => throttle((callback: Function) => callback(), 60), []);
   const handleWheel = useCallback((e: WheelEvent) => {
+    if (wheelMode === 'switch' && list.length <= 1) return;
+    const zoom = wheelMode === 'zoom' || (wheelMode === 'auto' && (isZoomMode || list.length === 1));
     if (e.deltaX > 0 || e.deltaY > 0) {
-      throttleWheel((isZoomMode || list.length === 1) ? handleZoomOut : handleNext);
+      throttleWheel(zoom ? handleZoomOut : handleNext);
     } else {
-      throttleWheel((isZoomMode || list.length === 1) ? handleZoomIn : handlePrev);
+      throttleWheel(zoom ? handleZoomIn : handlePrev);
     }
-  }, [handlePrev, handleNext, handleIndexChange, handleZoomOut, handleZoomIn, isZoomMode]);
+  }, [wheelMode, list.length, isZoomMode, throttleWheel, handlePrev, handleNext, handleZoomOut, handleZoomIn]);
   const translateEvent: EventManager = useMemo(() => new EventManager(), []);
   const executeTransform = useCallback((target: HTMLDivElement, r: number, s: number | undefined, t: [number, number]) => {
     const transformValue = toTransformValue({

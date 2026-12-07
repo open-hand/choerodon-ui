@@ -133,6 +133,9 @@ Modal.preview(props, modalProps) 图片预览, props参数如下
 | -------------- | ---- | -------------------- |
 | list         | 图片地址组 |  string[]    |
 | defaultIndex | list的index | number |
+| wheelMode | Defaults to `auto`: the wheel zooms a single image. With multiple images it navigates until a zoom button is used; changing images restores navigation. `zoom` always zooms. `switch` only navigates and does nothing with a single image. | 'auto' \| 'zoom' \| 'switch' |
+
+Example: `Modal.preview({ list: images, wheelMode: 'switch' }, modalProps)`. Pass `wheelMode` in the first argument, not in `modalProps`.
 
 ### props.modal
 

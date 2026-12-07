@@ -15,6 +15,7 @@ timeline: true
 
 ---
 
+- 🌟 `<pro>Picture`: 新增 `wheelMode`，支持默认行为（`auto`）、仅缩放（`zoom`）或仅切换图片（`switch`）。`Picture.Provider` 和 `Modal.preview` 也支持此配置。
 - 💄 `<pro>Board`: 完善了 Board 内置界面文案和默认视图名称的多语言支持。
 - 💄 `<pro>Lov`: 树形下拉支持根节点分页，异步子节点支持加载更多。
 - 💄 `<pro>Table`: 优化树形表格中子节点分页查询按钮的位置。
@@ -24,6 +25,7 @@ timeline: true
 - 🐞 `<pro>Table`: 修复自动行高下单元格误弹溢出提示的问题，包括 Firefox 中带帮助图标的表头。
 - 🐞 `<pro>Table`: 修复 Table 加载数据后出现横向溢出时，滚动条位于最左端但右固定列阴影未显示的问题。
 - 🐞 `<pro>Table`: 修复表格行拖拽时，已聚焦的单元格编辑器滞留在原位的问题。
+- 🐞 `<pro>Picture`: 修复预览时缩略图导航宽度未随窗口大小调整、导致缩小窗口后切图按钮超出可视区域的问题。
 
 ## 1.6.9
 

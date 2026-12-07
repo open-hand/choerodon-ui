@@ -134,6 +134,9 @@ Modal.preview(props, modalProps) 图片预览, props参数如下
 | -------------- | ---- | -------------------- |
 | list         | 图片地址组 |  string[]    |
 | defaultIndex | list的index | number |
+| wheelMode | 滚轮行为，默认 `auto`：单图缩放，多图初始切图，使用缩放按钮后缩放，切图后恢复。`zoom` 只缩放；`switch` 只切图，单图时无操作。 | 'auto' \| 'zoom' \| 'switch' |
+
+例如：`Modal.preview({ list: images, wheelMode: 'switch' }, modalProps)`。`wheelMode` 属于第一个参数，不是弹窗属性。
 
 ### props.modal
 
