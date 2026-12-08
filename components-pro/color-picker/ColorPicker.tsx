@@ -812,6 +812,7 @@ export default class ColorPicker extends TriggerField<ColorPickerProps> {
     this.footerHexOriginal = undefined;
     this.footerAlphaDraft = undefined;
     const value = this.getValue();
+    const valueChanged = value !== this.lastValue;
     this.lastValue = value;
     if (!value) {
       if (!this.colorModes.includes(this.activeMode)) {
@@ -830,6 +831,9 @@ export default class ColorPicker extends TriggerField<ColorPickerProps> {
       this.gradientHidden = false;
       this.loadGradient(gradient);
     } else {
+      if (valueChanged && this.stops.length) {
+        this.stops = [];
+      }
       this.activeMode = this.colorModes.includes('single') ? 'single' : 'gradient';
       this.setColor(parseColor(value) ? value : undefined, false);
       if (this.editingGradient) {
