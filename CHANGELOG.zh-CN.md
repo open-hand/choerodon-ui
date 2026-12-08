@@ -27,6 +27,8 @@ timeline: true
 - 🐞 `<pro>Table`: 修复表格行拖拽时，已聚焦的单元格编辑器滞留在原位的问题。
 - 🐞 `<pro>Picture`: 修复预览时缩略图导航宽度未随窗口大小调整、导致缩小窗口后切图按钮超出可视区域的问题。
 - 🐞 `<pro>DateTimePicker`: 修复设置 inputReadOnly 后，初始值为空时从面板选中的日期在失焦后未保存的问题。
+- 🐞 `<pro>Output`: 修复 Output 自定义多行内容未溢出时误弹 Tooltip 的问题。
+- 🐞 `<pro>ColorPicker`: 修复颜色值变更后，切换到渐变模式时错误沿用旧渐变配置的问题。
 
 ## 1.6.9
 

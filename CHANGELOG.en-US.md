@@ -27,6 +27,8 @@ timeline: true
 - 🐞 `<pro>Table`: Fixed an issue where a focused cell editor stayed in place while dragging a table row.
 - 🐞 `<pro>Picture`: Fixed the thumbnail bar keeping its original width when the preview window was resized, which could push navigation buttons out of view when the window narrowed.
 - 🐞 `<pro>DateTimePicker`: Fixed the issue where the value was not saved when the inputReadOnly property was set to true and the initial value was empty.
+- 🐞 `<pro>Output`: Fixed `Output` showing an overflow tooltip when custom multiline content fits.
+- 🐞 `<pro>ColorPicker`: Fixed an issue where switching to gradient mode after the color value changed could reuse the previous gradient settings.
 
 
 ## 1.6.9
