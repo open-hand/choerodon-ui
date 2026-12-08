@@ -2118,14 +2118,23 @@ export class TextField<T extends TextFieldProps> extends FormField<T> {
     defer(() => this.isFocused && this.select());
   }
 
+  protected getNonEditableBlurValue(): string | undefined {
+    return undefined;
+  }
+
   @autobind
   @action
   handleBlur(e) {
     if (!e.isDefaultPrevented()) {
       if (this.editable || this.isEditableLike()) {
         this.syncValueOnBlur(e.target.value, e);
-      } else if (!this.getValues().length) {
-        this.setValue(null);
+      } else {
+        const value = this.getNonEditableBlurValue();
+        if (value !== undefined) {
+          this.syncValueOnBlur(value, e);
+        } else if (!this.getValues().length) {
+          this.setValue(null);
+        }
       }
     }
     delete this.selectionInfo;
