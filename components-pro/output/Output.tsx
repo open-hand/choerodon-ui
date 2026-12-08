@@ -162,6 +162,13 @@ export default class Output extends FormField<OutputProps> {
     return this.getRenderedValue();
   }
 
+  isContentOverflow(element: HTMLElement): boolean {
+    if (element.childElementCount > 0) {
+      return element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
+    }
+    return isOverflow(element);
+  }
+
   showTooltip(e): boolean {
     if (super.showTooltip(e)) {
       return true;
@@ -175,7 +182,9 @@ export default class Output extends FormField<OutputProps> {
     const theme = getTooltipTheme('output');
     if (element && !(field && field.get('multiLine', this.record)) &&
       (tooltip === TextTooltip.always ||
-        (tooltip === TextTooltip.overflow && ((!this.multiple && isOverflow(element)) || (this.multiple && (isOverflowMaxTagCount || this.isOverflowMaxTagTextLength || this.isMultipleTagOverflow()))))) &&
+        (tooltip === TextTooltip.overflow && (this.multiple
+          ? isOverflowMaxTagCount || this.isOverflowMaxTagTextLength || this.isMultipleTagOverflow()
+          : this.isContentOverflow(element)))) &&
       (!e.currentTarget || e.currentTarget.contains(e.target))) {
       if (title) {
         show(element, { title, placement, theme });
