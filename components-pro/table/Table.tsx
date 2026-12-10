@@ -2529,6 +2529,8 @@ export default class Table extends DataSetComponent<TableProps> {
                     [`${prefixCls}-content-overflow-y`]: overflowY,
                     [`${prefixCls}-content-column-has-percent`]: columns && columns.some(column => column.width && String(column.width).includes('%')),
                   })}
+                  data-scrollbar="hover"
+                  data-scrollbar-track={tableStore.border ? 'true' : undefined}
                   ref={this.saveContentRef}
                   onScroll={this.handleBodyScroll}
                 >
@@ -3082,7 +3084,14 @@ export default class Table extends DataSetComponent<TableProps> {
       } : undefined;
 
       tableHead = (
-        <div key="tableHead" ref={tableHeadRef} className={`${prefixCls}-head`} style={style}>
+        <div
+          key="tableHead"
+          ref={tableHeadRef}
+          className={`${prefixCls}-head`}
+          style={style}
+          data-scrollbar="hover"
+          data-scrollbar-track={tableStore.border ? 'true' : undefined}
+        >
           {this.renderTable(true, false, false, lock)}
         </div>
       );
@@ -3107,6 +3116,8 @@ export default class Table extends DataSetComponent<TableProps> {
             key="tableFooter"
             ref={tableFootRef}
             className={`${prefixCls}-foot`}
+            data-scrollbar="hover"
+            data-scrollbar-track={tableStore.border ? 'true' : undefined}
             style={style}
             onScroll={this.handleBodyScroll}
           >

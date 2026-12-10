@@ -1411,7 +1411,7 @@ class Tree extends React.Component<TreeProps, TreeState> {
       onMouseDown,
       checkboxPosition,
     } = this.props;
-    const domProps: React.HTMLAttributes<HTMLDivElement> = getDataAndAria(this.props);
+    const domProps: React.HTMLAttributes<HTMLDivElement> & { 'data-scrollbar'?: string } = getDataAndAria(this.props);
 
     return (
       <TreeContext.Provider
@@ -1467,6 +1467,7 @@ class Tree extends React.Component<TreeProps, TreeState> {
             [`${prefixCls}-checkbox-show-left`]: checkboxPosition === 'left',
           })}
           onMouseDown={onMouseDown}
+          data-scrollbar={domProps['data-scrollbar']}
         >
           <NodeList
             ref={this.listRef}

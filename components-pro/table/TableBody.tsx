@@ -15,7 +15,7 @@ export interface TableBodyProps {
 const TableBody: FunctionComponent<TableBodyProps> = function TableBody(props) {
   const { children, lock, onScroll, style, getRef } = props;
   const { prefixCls, tableStore } = useContext(TableContext);
-  const { hasFooter, overflowY, overflowX, height } = tableStore;
+  const { border, hasFooter, overflowY, overflowX, height } = tableStore;
   const fixedLeft = lock === true || lock === ColumnLock.left;
   const scrollbar = measureScrollbar();
   const hasFooterAndNotLock = !lock && hasFooter && overflowX && scrollbar;
@@ -24,6 +24,8 @@ const TableBody: FunctionComponent<TableBodyProps> = function TableBody(props) {
     <div
       ref={getRef}
       className={`${prefixCls}-body`}
+      data-scrollbar="hover"
+      data-scrollbar-track={border ? 'true' : undefined}
       style={{
         ...(height === undefined ? style : {}),
         height: pxToRem(

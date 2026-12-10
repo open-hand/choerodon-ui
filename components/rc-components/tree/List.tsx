@@ -24,6 +24,7 @@ export interface ListProps {
   prefixCls: string;
   children: (item: FlattenNode) => ReactElement<MotionTreeNodeProps>;
   height?: number;
+  'data-scrollbar'?: string;
   itemKey: (item: FlattenNode) => Key;
   ref?: MutableRefObject<ListRef> | null;
 }
@@ -33,6 +34,7 @@ const List: ForwardRefExoticComponent<PropsWithoutRef<ListProps> & RefAttributes
   prefixCls,
   children,
   height,
+  'data-scrollbar': scrollbar,
   itemKey,
 }, ref) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -72,7 +74,7 @@ const List: ForwardRefExoticComponent<PropsWithoutRef<ListProps> & RefAttributes
 
   return (
     <div className={`${prefixCls}-holder`}>
-      <div className={`${prefixCls}-holder-inner`} style={innerStyle} ref={containerRef}>
+      <div className={`${prefixCls}-holder-inner`} style={innerStyle} ref={containerRef} data-scrollbar={scrollbar}>
         {data.map(renderChild)}
       </div>
     </div>

@@ -14,6 +14,10 @@ const canUseDOM = !!(
 
 const MENUITEM_OVERFLOWED_CLASSNAME = 'menuitem-overflowed';
 
+const ScrollbarMenuHolder = React.forwardRef(function ScrollbarMenuHolder(props, ref) {
+  return <ul {...props} ref={ref} data-scrollbar="hover" />;
+});
+
 // Fix ssr
 if (canUseDOM) {
   require('mutationobserver-shim');
@@ -382,7 +386,7 @@ export default class DOMWrap extends Component {
       return (
         <List
           ref={this.setVirtualListRef}
-          component={Tag}
+          component={Tag === 'ul' && rest['data-scrollbar'] === 'hover' ? ScrollbarMenuHolder : Tag}
           data={this.renderChildren(this.props.children)}
           height={234}
           itemHeight={itemHeight}
