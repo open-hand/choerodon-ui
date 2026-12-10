@@ -32,6 +32,7 @@ subtitle: 表格
 | onRow | 设置行属性 | ({ dataSet, record, index, expandedRow }) => object |  |
 | buttons | 功能按钮组，内置按钮可添加 `afterClick` 钩子，用于执行除了默认行为外的动作，可选值：`add` `delete` `remove` `save` `query` `reset` `expandAll` `collapseAll` `export` 或 数组 或 自定义按钮，数组为可选值字符串+按钮配置属性对象，其中的自定义按钮和自定义按钮配置属性对象需添加唯一 key | string \| \[string, object\] \| ReactNode \| object |  |
 | buttonsLimit | 头部显示功能按钮的数量，超出限制放入更多下拉 | number |  |
+| headerAndButtonsInOneLine | 表头与按钮组是否在同一行展示。开启后表头居左、按钮组居右，空间不足时按钮自动换行且表头始终与第一行按钮对齐，同时隐藏表头分割线 | boolean | - |
 | queryFields | 自定义查询字段组件或默认组件属性，默认会根据 queryDataSet 中定义的 field 类型自动匹配组件 | ReactNode[] \| object |  |
 | queryFieldsLimit | 头部显示的查询字段的数量，超出限制的查询字段放入弹出窗口 | number |  |
 | queryBar | 查询条, 可选值为钩子或者内置类型：`filterBar` `professionalBar` `advancedBar` `normal` `bar` `comboBar` `none` | string \| ({ dataSet, queryDataSet, buttons, pagination, queryFields, queryFieldsLimit }) => ReactNode | [globalConfig.queryBar](/components/configure#API) |

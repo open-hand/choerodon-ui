@@ -53,6 +53,7 @@ import TableSummaryBar from '../TableSummaryBar';
 
 export interface TableQueryBarProps {
   buttons?: Buttons[];
+  inlineHeader?: ReactNode;
   queryFields?: { [key: string]: ReactElement<any> };
   queryFieldsLimit?: number;
   buttonsLimit?: number;
@@ -870,8 +871,7 @@ export default class TableQueryBar extends Component<TableQueryBarProps> {
     tableStore.collapseAll();
   }
 
-  render() {
-    const buttons = this.getButtons();
+  renderQueryBar(buttons: ReactElement<ButtonProps>[]) {
     const summaryBar = this.getTopSummaryBar();
     const {
       context: {
@@ -937,5 +937,22 @@ export default class TableQueryBar extends Component<TableQueryBarProps> {
       </TableButtons>,
       pagination,
     ];
+  }
+
+  render() {
+    const buttons = this.getButtons();
+    const { props: { inlineHeader }, context: { prefixCls } } = this;
+    if (inlineHeader) {
+      return (
+        <>
+          <div className={`${prefixCls}-header-with-buttons`}>
+            {inlineHeader}
+            {buttons.length > 0 && <span className={`${prefixCls}-toolbar-button-group`}>{buttons}</span>}
+          </div>
+          {this.renderQueryBar([])}
+        </>
+      );
+    }
+    return this.renderQueryBar(buttons);
   }
 }

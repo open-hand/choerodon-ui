@@ -488,6 +488,10 @@ export interface TableProps extends DataSetComponentProps {
    */
   buttonsLimit?: number;
   /**
+   * 将表头与按钮组显示在同一行
+   */
+  headerAndButtonsInOneLine?: boolean;
+  /**
    * 自定义查询字段组件
    * @example
    * { age: <NumberField /> }
@@ -2048,6 +2052,7 @@ export default class Table extends DataSetComponent<TableProps> {
     return super.getOmitPropsKeys().concat([
       'columns',
       'header',
+      'headerAndButtonsInOneLine',
       'showHeader',
       'footer',
       'border',
@@ -2407,6 +2412,7 @@ export default class Table extends DataSetComponent<TableProps> {
         virtualSpin,
         buttons,
         buttonsLimit,
+        headerAndButtonsInOneLine,
         queryFields,
         queryFieldsLimit,
         summaryFieldsLimit,
@@ -2457,6 +2463,7 @@ export default class Table extends DataSetComponent<TableProps> {
       transitionAppear: false,
     };
     const tableButtonsLimit = isNil(buttonsLimit) ? this.getContextConfig('tableButtonsLimit') : buttonsLimit;
+    const header = this.getHeader();
     return (
       <ReactResizeObserver resizeProp="width" onResize={this.handleResize}>
         <div {...this.getWrapperProps()}>
@@ -2485,9 +2492,10 @@ export default class Table extends DataSetComponent<TableProps> {
             isTree={mode === TableMode.tree}
           >
             <TableSibling position="before" boxSizing={boxSizing}>
-              {this.getHeader()}
+              {!headerAndButtonsInOneLine && header}
               {clipboard && !clipboard.hiddenTip && <ClipboardBar clipboard={clipboard} />}
               <TableQueryBar
+                inlineHeader={headerAndButtonsInOneLine ? header : undefined}
                 buttons={buttons}
                 buttonsLimit={tableButtonsLimit}
                 pagination={pagination}
