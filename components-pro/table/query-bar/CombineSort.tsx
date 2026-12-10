@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useMemo, useState, useCallback, useContext, ReactNode } from 'react';
+import React, { FunctionComponent, useMemo, useState, useCallback, useContext, useEffect, ReactNode } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult } from 'react-beautiful-dnd';
 import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
@@ -11,6 +11,7 @@ import { warning } from 'choerodon-ui/dataset/utils';
 import DataSet from '../../data-set/DataSet';
 import Record from '../../data-set/Record';
 import { SortRangeOption, CombineSortConfig } from '../interface';
+import TableContext from '../TableContext';
 import Select from '../../select';
 import SelectBox from '../../select-box';
 import Button from '../../button';
@@ -91,6 +92,8 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
     ? sortConfig.currentDataSort
     : defaultCombineSort;
 
+  const { tableStore } = useContext(TableContext);
+  const combineSortCustomized = tableStore.props?.combineSortCustomized;
   const { customizedDS, saveCustomized, customizedCode, getConfig } = useContext(BoardContext);
   const customizedLoad = getConfig('customizedLoad');
 
@@ -141,37 +144,34 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
         { name: 'order', type: FieldType.string, defaultValue: SortOrder.asc },
       ],
       data,
-      events: {
-        update: ({ dataSet }) => {
-          if (customizedDS && customizedDS.current) {
-            customizedDS.current.set('combineSort', dataSet.toData());
-          }
-        },
-        remove: ({ dataSet }) => {
-          if (customizedDS && customizedDS.current) {
-            customizedDS.current.set('combineSort', dataSet.toData());
-          }
-        },
-      },
     });
   }, [sortFieldOptions, dataSet, dataSet.combineSortFieldNames, visible]);
 
-  // 加载 board 组件非初始列表视图下的多列排序数据及objectVersionNumber
-  const loadDetail = useCallback(async () => {
-    if (customizedDS && customizedDS.current && customizedDS.current.get('id') !== '__DEFAULT__') {
-      const res = await customizedLoad(customizedCode!, 'Board', {
+  // 加载 board 组件非初始列表视图下的多列排序数据及 objectVersionNumber
+  const currentView = customizedDS && customizedDS.current;
+  useEffect(() => {
+    if (visible && combineSortCustomized === true && customizedCode && currentView && currentView.get('id') !== '__DEFAULT__') {
+      let active = true;
+      customizedLoad(customizedCode, 'Board', {
         type: 'detail',
-        id: customizedDS!.current!.get('id'),
-      });
-      try {
-        const dataJson: any = res.dataJson ? pick(JSON.parse(res.dataJson), ['columns', 'combineSort', 'defaultFlag', 'height', 'heightDiff', 'viewName']) : {};
-        sortDS.loadData(dataJson.combineSort);
-        customizedDS.current.set({objectVersionNumber: res.objectVersionNumber, dataJson});
-      } catch (error) {
-        warning(false, error.message);
-      }
+        id: currentView.get('id'),
+        dataSet,
+        combineSortCustomized,
+      }).then(res => {
+        if (active && res) {
+          const dataJson: any = res.dataJson ? pick(JSON.parse(res.dataJson), ['columns', 'combineSort', 'defaultFlag', 'height', 'heightDiff', 'viewName']) : {};
+          if (Array.isArray(dataJson.combineSort)) {
+            sortDS.loadData(dataJson.combineSort);
+          }
+          currentView.set({ objectVersionNumber: res.objectVersionNumber, dataJson });
+        }
+      }).catch(error => warning(false, error.message));
+      return () => {
+        active = false;
+      };
     }
-  }, []);
+    return undefined;
+  }, [visible, combineSortCustomized, customizedCode, currentView, customizedLoad, dataSet, sortDS]);
 
   const optionsFilter = (record: Record) => {
     return sortDS.every(sortRecord => sortRecord.get('sortName') !== record.get('value'));
@@ -185,9 +185,6 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
       sortDS.reset();
     }
     setVisible(visible);
-    if (visible) {
-      loadDetail();
-    }
   }
 
   const handleCancel = () => {
@@ -196,12 +193,13 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
   }
 
   const handleConfirm = () => {
-    sortDS.validate().then(async result => {
-      if (result) {
-        setWaiting(true);
-        const checkResult = await dataSet.modifiedCheck(undefined, dataSet, 'query').finally(() => {
-          setWaiting(false);
-        });
+    return sortDS.validate().then(async result => {
+      if (!result) {
+        return;
+      }
+      setWaiting(true);
+      try {
+        const checkResult = await dataSet.modifiedCheck(undefined, dataSet, 'query');
         if (!checkResult) {
           setVisible(false);
           return;
@@ -212,13 +210,12 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
         records.forEach(record => {
           sortInfo.set(record.get('sortName'), record.get('order'));
         });
-        const isDefault = customizedDS && customizedDS.current ? customizedDS.current.get('id') === '__DEFAULT__' : true;
-        if (customizedDS && customizedDS.current && !isDefault) {
-          const res = await saveCustomized(customizedDS.current.toData());
-          customizedDS.current.set('objectVersionNumber', res.objectVersionNumber);
-        }
+        const currentView = customizedDS && customizedDS.current;
+        const viewSort = combineSortCustomized === true && currentView && currentView.get('id') !== '__DEFAULT__'
+          ? Array.from(sortInfo, ([sortName, order]) => ({ sortName, order }))
+          : undefined;
         if (sortRangeOption === SortRangeOption.currentDataSort) {
-          runInAction(() => {
+          await runInAction(() => {
             dataSet.fields.forEach(current => {
               current.order = undefined;
             });
@@ -230,12 +227,27 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
                 field.order = sortOrder;
               }
             });
-            currentDataSortFunc({ dataSet, sortInfo });
+            return currentDataSortFunc({ dataSet, sortInfo });
           });
         } else {
-          dataSet.sort(sortInfo);
+          await dataSet.sort(sortInfo);
         }
-        setVisible(false);
+        if (currentView && viewSort) {
+          currentView.set('combineSort', viewSort);
+          const res = await saveCustomized(currentView.toData(), { dataSet, combineSortCustomized });
+          currentView.set('objectVersionNumber', res.objectVersionNumber);
+          setVisible(false);
+        } else {
+          try {
+            if (combineSortCustomized === true && tableStore.dataSet === dataSet) {
+              await tableStore.saveCustomized();
+            }
+          } finally {
+            setVisible(false);
+          }
+        }
+      } finally {
+        setWaiting(false);
       }
     });
   }
@@ -362,12 +374,12 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
           </div>
         </div>
         <div className={`${sortPrefixCls}-footer`}>
-          <Button onClick={handleCancel} icon='close'>{$l('Modal', 'cancel')}</Button>
+          <Button onClick={handleCancel} loading={waiting} icon='close'>{$l('Modal', 'cancel')}</Button>
           <Button onClick={handleConfirm} color={ButtonColor.primary} icon='done'>{$l('Modal', 'ok')}</Button>
         </div>
       </div>
     );
-  }, [onDragEnd, sortFieldOptions.data, sortDS.data, sortConfig, sortRangeOption, setSortRangeOption, dataSet, setWaiting, setVisible]);
+  }, [onDragEnd, sortFieldOptions.data, sortDS.data, sortConfig, sortRangeOption, setSortRangeOption, dataSet, tableStore, customizedDS, saveCustomized, combineSortCustomized, waiting, setWaiting, setVisible]);
 
   const popupTitle = useMemo(() => {
     return (

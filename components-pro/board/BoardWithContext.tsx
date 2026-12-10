@@ -243,10 +243,10 @@ const BoardWithContext: FunctionComponent<BoardWithContextProps> = function Boar
   const { defaultViewProps, defaultViewMode, onChange, onConfigChange, renderButtons, viewVisible, autoQuery, kanbanProps, cardProps, renderCommand, commandsLimit, customizedDS, queryFields, dataSet, tableProps, customizable, customizedCode } = props;
   const prefixCls = getProPrefixCls('board');
 
-  const saveCustomized = useCallback(async (newCustomized: BoardCustomized) => {
+  const saveCustomized = useCallback<BoardContextValue['saveCustomized']>(async (newCustomized, otherInfo) => {
     if (customizable && customizedCode) {
       const customizedSave = getConfig('customizedSave');
-      const res = await customizedSave(customizedCode, newCustomized, 'Board');
+      const res = await customizedSave(customizedCode, newCustomized, 'Board', otherInfo);
       return res;
     }
   }, [customizable, customizedCode]);
@@ -560,6 +560,7 @@ const BoardWithContext: FunctionComponent<BoardWithContextProps> = function Boar
                         const res = await customizedLoad(customizedCode!, 'Board', {
                           type: 'detail',
                           [ViewField.id]: record.get(ViewField.id),
+                          ...(viewMode === ViewMode.table ? { combineSortCustomized: tableProps.combineSortCustomized } : {}),
                         });
                         record.commit(res, customizedDS);
                       }
@@ -667,7 +668,7 @@ const BoardWithContext: FunctionComponent<BoardWithContextProps> = function Boar
         </div>
       </div>
     );
-  }, [customizedDS, searchText, viewTypeVisible])
+  }, [customizedDS, searchText, viewTypeVisible, tableProps.combineSortCustomized])
 
   const renderSwitcherIcon = useCallback((): ReactElement<ButtonProps> => {
     const viewType = customizedDS.current && customizedDS.current.get(ViewField.viewMode);
@@ -695,12 +696,15 @@ const BoardWithContext: FunctionComponent<BoardWithContextProps> = function Boar
         </Button>
       </Dropdown>
     );
-  }, [hidden, searchText, viewTypeVisible]);
+  }, [hidden, searchText, viewTypeVisible, renderSwitcherBoard]);
 
   const viewId = customizedDS.current ? customizedDS.current.get(ViewField.id) : '__DEFAULT__';
+  const { combineSortCustomized } = tableProps;
   const tableDataSet = useMemo(() => {
     const isDefault = viewId === '__DEFAULT__';
-    const defaultSortParams = (dataSet.combineSort && customizedDS.current) ? customizedDS.current.get(ViewField.combineSort) || [] : [];
+    const defaultSortParams = combineSortCustomized === true && dataSet.combineSort && customizedDS.current
+      ? customizedDS.current.get(ViewField.combineSort) || []
+      : [];
     const orgFields = dataSet.fields ? processFieldProps(dataSet.fields) : [];
     const orderFields = orgFields.map((field) => {
       const orderField = defaultSortParams.find(of => of.sortName === field.name);
@@ -715,7 +719,7 @@ const BoardWithContext: FunctionComponent<BoardWithContextProps> = function Boar
       fields: orderFields,
       autoQuery,
     });
-  }, [dataSet, viewId]);
+  }, [dataSet, viewId, combineSortCustomized]);
 
   const tableDataSetName = useMemo(() => {
     const previous = previousTableRef.current;

@@ -127,6 +127,7 @@ subtitle: 表格
 | tableFilterBarButtonIcon | Table 动态筛选条按钮是否展示icon。true 展示默认icon，false不展示，对象类型可以分别设置具体icon | boolean \| { saveIconType?: string \| boolean; saveAsIconType?: string \| boolean; resetIconType?: string \| boolean; } |  |
 | combineColumnFilter | 是否开启前端组合过滤  | boolean  | true |
 | combineSortConfig | 组合排序配置, 默认开启前端、后端排序, 显示排序选项; 内置了前端组合排序函数, 如有复杂字段排序请自行实现排序函数。currentDataSort: 当前页排序(前端排序); allDataSort: 所有页排序(后端排序); | { currentDataSort?: { show?: boolean; enable?: boolean; customFn?: ((props: { dataSet: DataSet, sortInfo: Map<string, SortOrder> }) => void); allDataSort?: { show?: boolean; enable?: boolean} }  |  |
+| combineSortCustomized | Whether to save and load personalized combined sorting. Enabled only when set to `true` | boolean | - |
 | addNewButton | 表格体内新增输入行按钮, 数据为空时代替 renderEmpty; 设置 pristine 时, 此属性无效 |	boolean |	 |
 | customizedColumnProps | 个性化列的自定义列属性, 设置时需要注意: 个性化列仅有header部分, 仅有部分属性生效 |	ColumnProps \| ((defaultProps: ColumnProps) => ColumnProps) |	 |
 | duplicateKey | Configuration object for duplicate primary keys(primaryKey); it can also be configured by component name through the global `duplicateKey` hook. `disable` controls whether duplicate records are disabled, and `showWarning` determines whether to display a warning for duplicates | { disable?: boolean; showWarning?: boolean } | [globalConfig.duplicateKey](/components/configure#API) |

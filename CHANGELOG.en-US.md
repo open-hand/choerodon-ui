@@ -17,6 +17,7 @@ timeline: true
 
 - 🌟 `<pro>Picture`: Added `wheelMode` to keep the default wheel behavior (`auto`), zoom only (`zoom`), or switch images only (`switch`). `Picture.Provider` and `Modal.preview` also support this option.
 - 🌟 `<pro>Table`: Added the `headerAndButtonsInOneLine` property.
+- 🌟 `<pro>Table`: Added the `combineSortCustomized` property.
 - 💄 `<pro>Board`: Improved the multi-language support for the Board interface text and default view name.
 - 💄 `<pro>Lov`: Tree dropdowns now support root pagination and `Load more` for async child nodes.
 - 💄 `<pro>Table`: Improved the placement of the button for loading the next page of child rows in tree tables.

@@ -3413,13 +3413,15 @@ export default class TableStore {
   @action
   async saveCustomized(customized?: TableCustomized | null, otherInfo?: { columnDataSet: DataSet, params?: any }) {
     if (this.customizable && this.customizedLoaded) {
-      const { customizedCode, boardCustomized } = this.props;
+      const { customizedCode, boardCustomized, combineSortCustomized } = this.props;
       if (customized) {
         this.customized = customized;
       }
       if (customizedCode) {
         const tableCustomizedSave = this.getConfig('tableCustomizedSave') || this.getConfig('customizedSave');
         const tableCustomizedLoad = this.getConfig('tableCustomizedLoad') || this.getConfig('customizedLoad');
+        const { dataSet } = this;
+        const saveInfo = { ...otherInfo, dataSet, combineSortCustomized };
         // board 组件列表视图配置保存
         if (this.customizedBtn && boardCustomized && boardCustomized.customizedDS) {
           const currentRecord = boardCustomized.customizedDS.current;
@@ -3429,12 +3431,14 @@ export default class TableStore {
               dataJson: JSON.stringify(omit(this.customized, ['dataJson', 'creationDate', 'createdBy', 'lastUpdateDate', 'lastUpdatedBy', '_token', 'userId', 'tenantId', 'id'])),
               ...omit(this.customized, ['dataJson']), defaultFlag: 1, viewType: 'table', id: currentRecord.get('id'), objectVersionNumber: currentRecord.get('objectVersionNumber'),
             },
-            this.customizedBtn ? 'Board' : 'Table', otherInfo);
+            this.customizedBtn ? 'Board' : 'Table', saveInfo);
 
           if (customizedCode) {
             const res = await tableCustomizedLoad(customizedCode, 'Board', {
               type: 'detail',
               id: currentRecord.get('id'),
+              dataSet,
+              combineSortCustomized,
             });
             try {
               const dataJson = res.dataJson ? pick(JSON.parse(res.dataJson), ['size', 'parityRow', 'pageSize', 'columns', 'combineSort', 'defaultFlag', 'height', 'heightDiff', 'viewName']) : {};
@@ -3447,7 +3451,7 @@ export default class TableStore {
             }
           }
         } else {
-          await tableCustomizedSave(customizedCode, this.customized, 'Table', otherInfo);
+          await tableCustomizedSave(customizedCode, this.customized, 'Table', saveInfo);
           this.dataSet.setState('__CUSTOMIZED__', this.customized);
           if (otherInfo && otherInfo.params) {
             // 需要重新加载, 获取个性化记录的名称和id等等
@@ -3483,7 +3487,7 @@ export default class TableStore {
 
   @autobind
   async loadCustomized(customizedProps?: TableCustomized, forceLoad?: boolean) {
-    const { customizedCode, boardCustomized, onCustomizedLoad = noop, dataSet } = this.props;
+    const { customizedCode, boardCustomized, onCustomizedLoad = noop, dataSet, combineSortCustomized } = this.props;
     const { props: { queryBarProps } } = this;
     const showSimpleMode = queryBarProps && queryBarProps.simpleMode;
     if (((forceLoad || this.customizable) && customizedCode) || (this.queryBar === TableQueryBarType.comboBar && !showSimpleMode)) {
@@ -3496,12 +3500,14 @@ export default class TableStore {
       try {
         let customized: TableCustomized | undefined | null = customizedProps;
         if (customizedCode && !boardCustomized && !customized) {
-          customized = await tableCustomizedLoad(customizedCode, 'Table');
+          customized = await tableCustomizedLoad(customizedCode, 'Table', { dataSet, combineSortCustomized });
         }
         if (customizedCode && boardCustomized && boardCustomized.customizedDS && !customized) {
           const res = await tableCustomizedLoad(customizedCode, 'Board', {
             type: 'detail',
             id: boardCustomized.customizedDS.current.get('id'),
+            dataSet,
+            combineSortCustomized,
           });
           try {
             const dataJson = res.dataJson ? pick(JSON.parse(res.dataJson), ['size', 'parityRow', 'pageSize', 'columns', 'combineSort', 'defaultFlag', 'height', 'heightDiff', 'viewName']) : {};

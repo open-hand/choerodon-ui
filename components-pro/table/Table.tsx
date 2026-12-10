@@ -908,6 +908,10 @@ export interface TableProps extends DataSetComponentProps {
    */
   combineSortConfig?: CombineSortConfig;
   /**
+   * 是否保存和加载组合排序个性化，仅为 true 时开启
+   */
+  combineSortCustomized?: boolean;
+  /**
    * 表格体内新增输入行按钮, 数据为空时代替 renderEmpty; 设置 pristine 时, 此属性无效
    */
   addNewButton?: boolean;
@@ -2132,6 +2136,7 @@ export default class Table extends DataSetComponent<TableProps> {
       'customizable',
       'customizedBtn',
       'customizedCode',
+      'combineSortCustomized',
       'dragColumn',
       'dragRow',
       'clientExportQuantity',
