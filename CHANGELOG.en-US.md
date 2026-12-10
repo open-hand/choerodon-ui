@@ -16,6 +16,8 @@ timeline: true
 ---
 
 - 🌟 `<pro>Picture`: Added `wheelMode` to keep the default wheel behavior (`auto`), zoom only (`zoom`), or switch images only (`switch`). `Picture.Provider` and `Modal.preview` also support this option.
+- 🌟 `<pro>Table`: Added the `headerAndButtonsInOneLine` property.
+- 🌟 `<pro>Table`: Added the `combineSortCustomized` property.
 - 💄 `<pro>Board`: Improved the multi-language support for the Board interface text and default view name.
 - 💄 `<pro>Lov`: Tree dropdowns now support root pagination and `Load more` for async child nodes.
 - 💄 `<pro>Table`: Improved the placement of the button for loading the next page of child rows in tree tables.
@@ -29,7 +31,6 @@ timeline: true
 - 🐞 `<pro>DateTimePicker`: Fixed the issue where the value was not saved when the inputReadOnly property was set to true and the initial value was empty.
 - 🐞 `<pro>Output`: Fixed `Output` showing an overflow tooltip when custom multiline content fits.
 - 🐞 `<pro>ColorPicker`: Fixed an issue where switching to gradient mode after the color value changed could reuse the previous gradient settings.
-
 
 ## 1.6.9
 

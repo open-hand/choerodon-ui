@@ -32,6 +32,7 @@ subtitle: 表格
 | onRow | 设置行属性 | ({ dataSet, record, index, expandedRow }) => object |  |
 | buttons | 功能按钮组，内置按钮可添加 `afterClick` 钩子，用于执行除了默认行为外的动作，可选值：`add` `delete` `remove` `save` `query` `reset` `expandAll` `collapseAll` `export` 或 数组 或 自定义按钮，数组为可选值字符串+按钮配置属性对象，其中的自定义按钮和自定义按钮配置属性对象需添加唯一 key | string \| \[string, object\] \| ReactNode \| object |  |
 | buttonsLimit | 头部显示功能按钮的数量，超出限制放入更多下拉 | number |  |
+| headerAndButtonsInOneLine | 表头与按钮组是否在同一行展示。开启后表头居左、按钮组居右，空间不足时按钮自动换行且表头始终与第一行按钮对齐，同时隐藏表头分割线 | boolean | - |
 | queryFields | 自定义查询字段组件或默认组件属性，默认会根据 queryDataSet 中定义的 field 类型自动匹配组件 | ReactNode[] \| object |  |
 | queryFieldsLimit | 头部显示的查询字段的数量，超出限制的查询字段放入弹出窗口 | number |  |
 | queryBar | 查询条, 可选值为钩子或者内置类型：`filterBar` `professionalBar` `advancedBar` `normal` `bar` `comboBar` `none` | string \| ({ dataSet, queryDataSet, buttons, pagination, queryFields, queryFieldsLimit }) => ReactNode | [globalConfig.queryBar](/components/configure#API) |
@@ -126,6 +127,7 @@ subtitle: 表格
 | tableFilterBarButtonIcon | Table 动态筛选条按钮是否展示icon。true 展示默认icon，false不展示，对象类型可以分别设置具体icon | boolean \| { saveIconType?: string \| boolean; saveAsIconType?: string \| boolean; resetIconType?: string \| boolean; } |  |
 | combineColumnFilter | 是否开启前端组合过滤  | boolean  | true |
 | combineSortConfig | 组合排序配置, 默认开启前端、后端排序, 显示排序选项; 内置了前端组合排序函数, 如有复杂字段排序请自行实现排序函数。currentDataSort: 当前页排序(前端排序); allDataSort: 所有页排序(后端排序); | { currentDataSort?: { show?: boolean; enable?: boolean; customFn?: ((props: { dataSet: DataSet, sortInfo: Map<string, SortOrder> }) => void); allDataSort?: { show?: boolean; enable?: boolean} }  |  |
+| combineSortCustomized | 是否保存和加载组合排序个性化，仅为 true 时开启 | boolean | - |
 | addNewButton | 表格体内新增输入行按钮, 数据为空时代替 renderEmpty; 设置 pristine 时, 此属性无效 |	boolean |	 |
 | customizedColumnProps | 个性化列的自定义列属性, 设置时需要注意: 个性化列仅有header部分, 仅有部分属性生效 |	ColumnProps \| ((defaultProps: ColumnProps) => ColumnProps) |	 |
 | duplicateKey | 重复主键(primaryKey)处理的配置对象；也可通过全局 `duplicateKey` hook 按组件名配置。`disable` 控制是否禁用重复记录，`showWarning` 是否显示重复项提示 | { disable?: boolean; showWarning?: boolean } | [globalConfig.duplicateKey](/components/configure#API) |

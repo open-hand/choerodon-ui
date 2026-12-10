@@ -16,6 +16,8 @@ timeline: true
 ---
 
 - 🌟 `<pro>Picture`: 新增 `wheelMode`，支持默认行为（`auto`）、仅缩放（`zoom`）或仅切换图片（`switch`）。`Picture.Provider` 和 `Modal.preview` 也支持此配置。
+- 🌟 `<pro>Table`: 新增 `headerAndButtonsInOneLine` 属性。
+- 🌟 `<pro>Table`: 新增 `combineSortCustomized` 属性。
 - 💄 `<pro>Board`: 完善了 Board 内置界面文案和默认视图名称的多语言支持。
 - 💄 `<pro>Lov`: 树形下拉支持根节点分页，异步子节点支持加载更多。
 - 💄 `<pro>Table`: 优化树形表格中子节点分页查询按钮的位置。

@@ -18,7 +18,7 @@ export interface BoardContextValue {
   // customized?: TabsCustomized | undefined | null;
   getConfig: Function;
   getProPrefixCls: Function;
-  saveCustomized: (customized: BoardCustomized) => void | any;
+  saveCustomized: (customized: BoardCustomized, otherInfo?: { dataSet: DataSet, combineSortCustomized?: boolean }) => void | any;
   displayFields?: any,
   activeKey?: string | undefined;
   customizedCode?: string;

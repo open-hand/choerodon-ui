@@ -42,6 +42,43 @@
     border-bottom: @table-border;
   }
 
+  &-header-with-buttons {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.1rem;
+
+    & > .@{table-prefix-cls}-header {
+      flex: none;
+      max-width: 100%;
+      min-height: @btn-height-base;
+      margin-bottom: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      line-height: @btn-height-base;
+      overflow-wrap: break-word;
+      border-bottom: 0;
+    }
+
+    & > .@{table-prefix-cls}-toolbar-button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.04rem @btn-group-spacing;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 0;
+      min-height: @btn-height-base;
+
+      & > * {
+        flex: none;
+      }
+
+      & > .@{c7n-pro-prefix}-btn + .@{c7n-pro-prefix}-btn:not(.@{c7n-pro-prefix}-btn-block) {
+        margin-left: 0;
+      }
+    }
+  }
+
   &-error-content {
     display: flex;
     align-items: center;

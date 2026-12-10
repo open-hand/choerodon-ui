@@ -32,6 +32,7 @@ subtitle: 表格
 | onRow | 设置行属性 | ({ dataSet, record, index, expandedRow }) => object |  |
 | buttons | 功能按钮组，内置按钮可添加 `afterClick` 钩子，用于执行除了默认行为外的动作，可选值：`add` `delete` `remove` `save` `query` `reset` `expandAll` `collapseAll` `export` 或 数组 或 自定义按钮，数组为可选值字符串+按钮配置属性对象，其中的自定义按钮和自定义按钮配置属性对象需添加唯一 key | string \| \[string, object\] \| ReactNode \| object |  |
 | buttonsLimit | 头部显示功能按钮的数量，超出限制放入更多下拉 | number |  |
+| headerAndButtonsInOneLine | Whether to display the header and the button group on the same row. When enabled, the header is placed on the left and the buttons on the right; the buttons wrap onto the next line when there is not enough space while the header stays aligned with the first row of buttons, and the header divider is hidden | boolean | - |
 | queryFields | 自定义查询字段组件或默认组件属性，默认会根据 queryDataSet 中定义的 field 类型自动匹配组件 | ReactNode[] \| object |  |
 | queryFieldsLimit | 头部显示的查询字段的数量，超出限制的查询字段放入弹出窗口 | number |  |
 | queryBar | 查询条, 可选值为钩子或者内置类型：`filterBar` `professionalBar` `advancedBar` `normal` `bar` `comboBar` `none` | string \| ({ dataSet, queryDataSet, buttons, pagination, queryFields, queryFieldsLimit }) => ReactNode | [globalConfig.queryBar](/components/configure#API) |
@@ -126,6 +127,7 @@ subtitle: 表格
 | tableFilterBarButtonIcon | Table 动态筛选条按钮是否展示icon。true 展示默认icon，false不展示，对象类型可以分别设置具体icon | boolean \| { saveIconType?: string \| boolean; saveAsIconType?: string \| boolean; resetIconType?: string \| boolean; } |  |
 | combineColumnFilter | 是否开启前端组合过滤  | boolean  | true |
 | combineSortConfig | 组合排序配置, 默认开启前端、后端排序, 显示排序选项; 内置了前端组合排序函数, 如有复杂字段排序请自行实现排序函数。currentDataSort: 当前页排序(前端排序); allDataSort: 所有页排序(后端排序); | { currentDataSort?: { show?: boolean; enable?: boolean; customFn?: ((props: { dataSet: DataSet, sortInfo: Map<string, SortOrder> }) => void); allDataSort?: { show?: boolean; enable?: boolean} }  |  |
+| combineSortCustomized | Whether to save and load personalized combined sorting. Enabled only when set to `true` | boolean | - |
 | addNewButton | 表格体内新增输入行按钮, 数据为空时代替 renderEmpty; 设置 pristine 时, 此属性无效 |	boolean |	 |
 | customizedColumnProps | 个性化列的自定义列属性, 设置时需要注意: 个性化列仅有header部分, 仅有部分属性生效 |	ColumnProps \| ((defaultProps: ColumnProps) => ColumnProps) |	 |
 | duplicateKey | Configuration object for duplicate primary keys(primaryKey); it can also be configured by component name through the global `duplicateKey` hook. `disable` controls whether duplicate records are disabled, and `showWarning` determines whether to display a warning for duplicates | { disable?: boolean; showWarning?: boolean } | [globalConfig.duplicateKey](/components/configure#API) |
