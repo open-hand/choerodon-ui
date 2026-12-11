@@ -621,6 +621,7 @@ export default class Lov extends Select<LovProps> {
         {treeData.length ? (
           <Tree
             ref={this.saveMenu}
+            data-scrollbar="hover"
             dataSet={options}
             treeData={treeData}
             ripple
@@ -640,7 +641,7 @@ export default class Lov extends Select<LovProps> {
             loadData={treeLoadData && ((event: any) => treeLoadData({ record: event.props.record, dataSet: options }))}
           />
         ) : (
-          <div className={menuPrefixCls}>
+          <div className={menuPrefixCls} data-scrollbar="hover">
             <div className={`${menuPrefixCls}-item ${menuPrefixCls}-item-disabled`}>
               {this.loading ? ' ' : this.getNotFoundContent()}
             </div>

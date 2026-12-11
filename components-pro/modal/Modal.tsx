@@ -1228,7 +1228,11 @@ export default class Modal extends ViewComponent<ModalProps> {
       const { prefixCls, props } = this;
       const { bodyStyle, drawer } = props;
       return (
-        <div className={classNames(`${prefixCls}-body`, { [`${prefixCls}-drawer-body`]: drawer })} style={bodyStyle}>
+        <div
+          className={classNames(`${prefixCls}-body`, { [`${prefixCls}-drawer-body`]: drawer })}
+          style={bodyStyle}
+          data-scrollbar="hover"
+        >
           {isValidElement(children) ? cloneElement<any>(children, { modal: this.childrenProps }) : children}
         </div>
       );

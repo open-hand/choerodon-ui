@@ -1114,6 +1114,7 @@ export class Select<T extends SelectProps = SelectProps> extends TriggerField<T>
         style={{ ...IeMenuStyle, ...dropdownMenuStyle }}
         focusable={false}
         {...menuProps}
+        data-scrollbar="hover"
         className={classNames((menuProps as { className?: string }).className, {
           [`${menuPrefix}-with-avatar`]: this.props.popupShowAvatar,
         })}

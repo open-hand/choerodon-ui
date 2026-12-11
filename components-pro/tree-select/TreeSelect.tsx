@@ -376,7 +376,7 @@ export default class TreeSelect extends Select<TreeSelectProps> {
     const isAfterFilter = !!(!checkStrictly && searchable && filterText);
     if (!treeData || !treeData.length) {
       return (
-        <div className={menuPrefixCls}>
+        <div className={menuPrefixCls} data-scrollbar="hover">
           <div className={`${menuPrefixCls}-item ${menuPrefixCls}-item-disabled`}>
             {this.loading ? ' ' : this.getNotFoundContent()}
           </div>
@@ -423,6 +423,7 @@ export default class TreeSelect extends Select<TreeSelectProps> {
         showLine={showLine}
         {...props}
         {...menuProps}
+        data-scrollbar="hover"
       />
     );
   }

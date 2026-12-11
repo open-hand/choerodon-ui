@@ -501,7 +501,14 @@ export default class LovView extends Component<LovViewProps, LovViewState> {
       <div className={prefix} onKeyDown={this.handlePopupListKeyDown}>
         {popupSearchField}
         <Spin dataSet={dataSet}>
-          <div className={`${prefix}-options`} role="listbox" aria-multiselectable={multiple} tabIndex={0} ref={node => { this.popupList = node; }}>
+          <div
+            className={`${prefix}-options`}
+            role="listbox"
+            aria-multiselectable={multiple}
+            tabIndex={0}
+            data-scrollbar="hover"
+            ref={node => { this.popupList = node; }}
+          >
             {dataSet.length ? dataSet.records.map((record, index) => {
               const rowProps: React.HTMLAttributes<HTMLDivElement> = mergedTableProps.onRow ? mergedTableProps.onRow({ dataSet, record, expandedRow: false, index }) : {};
               const disabled = this.isPopupOptionDisabled(record);

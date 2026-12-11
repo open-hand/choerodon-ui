@@ -24,6 +24,12 @@ const HIDDEN_STYLE = {
 
 const noop = () => {/* noop */};
 
+const ScrollbarTreeHolder = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  function ScrollbarTreeHolder(props, ref) {
+    return <div {...props} ref={ref} data-scrollbar="hover" />;
+  },
+);
+
 export const MOTION_KEY = `RC_TREE_MOTION_${Math.random()}`;
 
 const MotionNode: DataNode = {
@@ -82,6 +88,7 @@ interface NodeListProps {
   height?: number;
   itemHeight?: number;
   virtual?: boolean;
+  'data-scrollbar'?: string;
 
   onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
   onFocus?: React.FocusEventHandler<HTMLDivElement>;
@@ -164,6 +171,7 @@ const RefNodeList: React.RefForwardingComponent<NodeListRef, NodeListProps> = (p
     onListChangeEnd,
 
     selectable,
+    'data-scrollbar': scrollbar,
     ...domProps
   } = props;
 
@@ -352,12 +360,21 @@ const RefNodeList: React.RefForwardingComponent<NodeListRef, NodeListProps> = (p
       </div>
       {
         virtual === false ? (
-          <List ref={listRef} data={mergedData || []} prefixCls={`${prefixCls}-list`} height={height} itemKey={itemKey}>
+          <List
+            ref={listRef}
+            data={mergedData || []}
+            prefixCls={`${prefixCls}-list`}
+            height={height}
+            itemKey={itemKey}
+            data-scrollbar={scrollbar}
+          >
             {renderFunction}
           </List>
         ) : (
           <VirtualList<FlattenNode>
             {...omit(domProps, ['selectable', 'checkable'])}
+            data-scrollbar={scrollbar}
+            component={scrollbar === 'hover' ? ScrollbarTreeHolder : undefined}
             data={mergedData}
             itemKey={itemKey}
             height={height}
