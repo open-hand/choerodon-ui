@@ -253,9 +253,9 @@ const TableCellInner: FunctionComponent<TableCellInnerProps> = function TableCel
   const checkBox = (() => {
     if (children) {
       if (selectionMode === SelectionMode.treebox) {
-        return (
-          <SelectionTreeBox record={record} tableStore={tableStore} />
-        );
+        const { selectionBoxRenderer } = tableStore.props;
+        const element = <SelectionTreeBox record={record} tableStore={tableStore} />;
+        return isFunction(selectionBoxRenderer) ? selectionBoxRenderer({ record, element }) : element;
       }
       if (checkField && !tableStore.hasCheckFieldColumn) {
         const indeterminate = !dataSet.props.treeCheckStrictly && record.isIndeterminate;
