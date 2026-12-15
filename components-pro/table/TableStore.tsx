@@ -549,11 +549,20 @@ type ChildrenInfo = {
   isHideDisabled: boolean;
 }
 
+type CollectColumnHidden = (key: string, hidden: boolean) => void;
+
+function collectColumnHidden(column: ColumnProps, hidden: boolean | undefined, collect?: CollectColumnHidden) {
+  if (collect && typeof hidden === 'boolean') {
+    collect(getColumnKey(column).toString(), hidden);
+  }
+}
+
 function mergeDefaultProps(
   tableStore: TableStore,
   originalColumns: ColumnProps[],
   tableAggregation?: boolean,
   customizedColumns?: { [key: string]: ColumnProps },
+  collectHidden?: CollectColumnHidden,
   parent: ColumnProps | null = null,
   defaultKey: number[] = [0],
   columnSort = {
@@ -573,6 +582,7 @@ function mergeDefaultProps(
       if (isNil(getColumnKey(newColumn))) {
         newColumn.key = `anonymous-${defaultKey[0]++}`;
       }
+      collectColumnHidden(newColumn, column.hidden, collectHidden);
       const { children, aggregation } = newColumn;
       if (!hasAggregationColumn && aggregation) {
         hasAggregationColumn = true;
@@ -583,7 +593,7 @@ function mergeDefaultProps(
         if (children) {
           const [, childrenColumns, , {
             hasAggregationColumn: childrenHasAggregationColumn, isHideDisabled: childrenIsHideDisabled,
-          }] = mergeDefaultProps(tableStore, children, tableAggregation, customizedColumns, newColumn, defaultKey);
+          }] = mergeDefaultProps(tableStore, children, tableAggregation, customizedColumns, collectHidden, newColumn, defaultKey);
           newColumn.children = childrenColumns;
           if (!hasAggregationColumn && childrenHasAggregationColumn) {
             hasAggregationColumn = true;
@@ -620,7 +630,7 @@ function mergeDefaultProps(
       } else if (children) {
         const [leftNodes, nodes, rightNodes, {
           hasAggregationColumn: childrenHasAggregationColumn, isHideDisabled: childrenIsHideDisabled,
-        }] = mergeDefaultProps(tableStore, children, tableAggregation, customizedColumns, parent, defaultKey, parent ? undefined : columnSort);
+        }] = mergeDefaultProps(tableStore, children, tableAggregation, customizedColumns, collectHidden, parent, defaultKey, parent ? undefined : columnSort);
         if (!hasAggregationColumn && childrenHasAggregationColumn) {
           hasAggregationColumn = true;
         }
@@ -654,6 +664,7 @@ function normalizeColumns(
   elements: ReactNode,
   tableAggregation?: boolean,
   customizedColumns?: { [key: string]: ColumnProps },
+  collectHidden?: CollectColumnHidden,
   parent: ColumnProps | null = null,
   defaultKey: number[] = [0],
   columnSort = {
@@ -678,12 +689,14 @@ function normalizeColumns(
       } else if ((type as typeof Column).__PRO_TABLE_COLUMN) {
         const column: any = {
           ...props,
+          hidden: props.hidden === undefined ? ColumnDefaultProps.hidden : props.hidden,
         };
         if (key) {
           column.key = key;
         } else if (isNil(getColumnKey(column))) {
           column.key = `anonymous-${defaultKey[0]++}`;
         }
+        collectColumnHidden(column, props.hidden, collectHidden);
         const { children, aggregation } = column;
         if (!hasAggregationColumn && aggregation) {
           hasAggregationColumn = true;
@@ -693,7 +706,7 @@ function normalizeColumns(
           mergeColumnLock(column, parent, customizedColumn);
           const [, childrenColumns, , {
             hasAggregationColumn: childrenHasAggregationColumn, isHideDisabled: childrenIsHideDisabled,
-          }] = normalizeColumns(tableStore, children, tableAggregation, customizedColumns, column, defaultKey);
+          }] = normalizeColumns(tableStore, children, tableAggregation, customizedColumns, collectHidden, column, defaultKey);
           column.children = childrenColumns;
           if (!hasAggregationColumn && childrenHasAggregationColumn) {
             hasAggregationColumn = childrenHasAggregationColumn;
@@ -727,7 +740,7 @@ function normalizeColumns(
         } else {
           const [leftNodes, nodes, rightNodes, {
             hasAggregationColumn: childrenHasAggregationColumn, isHideDisabled: childrenIsHideDisabled,
-          }] = normalizeColumns(tableStore, children, tableAggregation, customizedColumns, parent, defaultKey, parent ? undefined : columnSort);
+          }] = normalizeColumns(tableStore, children, tableAggregation, customizedColumns, collectHidden, parent, defaultKey, parent ? undefined : columnSort);
           if (!hasAggregationColumn && childrenHasAggregationColumn) {
             hasAggregationColumn = childrenHasAggregationColumn;
           }
@@ -894,12 +907,13 @@ export function normalizeGroupColumns(
   children: ReactNode,
   aggregation?: boolean,
   customizedColumns?: { [key: string]: ColumnProps },
+  collectHidden?: CollectColumnHidden,
 ): [ColumnProps[], ColumnProps[], ColumnProps[], boolean] {
   const { headerTableGroups, groups, dataSet } = tableStore;
   const hasHeaderGroup = headerTableGroups.length > 0;
   const generatedColumns = columns
-    ? mergeDefaultProps(tableStore, columns, aggregation, customizedColumns)
-    : normalizeColumns(tableStore, children, aggregation, customizedColumns);
+    ? mergeDefaultProps(tableStore, columns, aggregation, customizedColumns, collectHidden)
+    : normalizeColumns(tableStore, children, aggregation, customizedColumns, collectHidden);
   const [leftOriginalColumns, originalColumns, rightOriginalColumns, { hasAggregationColumn }] = generatedColumns;
   const [leftColumnGroupedColumns, columnGroupedColumns, rightColumnGroupedColumns, hasAggregationColumnGroup] = groups.length ?
     getColumnGroupedColumns(tableStore, groups, customizedColumns) :
@@ -2805,13 +2819,13 @@ export default class TableStore {
   }
 
   @action
-  initColumns() {
+  initColumns(collectHidden?: CollectColumnHidden) {
     const { customized, customizable, aggregation, dataSet } = this;
     const { columns, children } = this.props;
     const customizedColumns = customizable ? customized.columns : undefined;
     dataSet.setState('__CUSCOLUMNS__', customized);
     const [leftOriginalColumns, originalColumns, rightOriginalColumns, hasAggregationColumn] =
-      normalizeGroupColumns(this, columns, children, aggregation, customizedColumns);
+      normalizeGroupColumns(this, columns, children, aggregation, customizedColumns, collectHidden);
     this.leftOriginalColumns = leftOriginalColumns;
     this.originalColumns = originalColumns;
     this.rightOriginalColumns = rightOriginalColumns;
@@ -3487,6 +3501,7 @@ export default class TableStore {
         this.tempCustomized = { columns: {} };
         this.loading = true;
       });
+      let initializationBeforeSave: Promise<void> | undefined;
       try {
         let customized: TableCustomized | undefined | null = customizedProps;
         if (customizedCode && !boardCustomized && !customized) {
@@ -3508,11 +3523,31 @@ export default class TableStore {
             warning(false, error.message);
           }
         }
-        runInAction(async () => {
+        const initialHidden = this.props.syncColumnHiddenToCustomized ? new Map<string, boolean>() : undefined;
+        const initialization = runInAction(async () => {
           const newCustomized: TableCustomized = { columns: {}, ...customized };
+          if (initialHidden) {
+            newCustomized.columns = { ...newCustomized.columns };
+          }
           this.customized = newCustomized;
-          dataSet.setState('__CUSTOMIZED__', newCustomized);
-          this.initColumns();
+          if (!initialHidden) {
+            dataSet.setState('__CUSTOMIZED__', newCustomized);
+          }
+          this.initColumns(initialHidden && ((key, hidden) => {
+            const column = newCustomized.columns[key];
+            if (!column || !Object.prototype.hasOwnProperty.call(column, 'hidden')) {
+              initialHidden.set(key, hidden);
+            }
+          }));
+          if (initialHidden) {
+            if (initialHidden.size) {
+              initialHidden.forEach((hidden, key) => {
+                set(this.customized.columns, key, { ...this.customized.columns[key], hidden });
+              });
+              newCustomized.columns = { ...this.customized.columns };
+            }
+            dataSet.setState('__CUSTOMIZED__', newCustomized);
+          }
           // autoQuery：fasle 且分页参数与个性化不一致时进行修改
           if (newCustomized.pageSize && dataSet.pageSize !== Number(newCustomized.pageSize) && !dataSet.props.autoQuery) {
             dataSet.pageSize = Number(newCustomized.pageSize);
@@ -3531,11 +3566,21 @@ export default class TableStore {
             }
           }
         });
+        if (initialHidden?.size) {
+          initializationBeforeSave = initialization;
+        }
       } finally {
         this.customizedLoaded = true;
         runInAction(() => {
           this.loading = false;
         });
+      }
+      if (initializationBeforeSave) {
+        const initializedCustomized = this.customized;
+        await initializationBeforeSave;
+        if (this.customized === initializedCustomized && this.props.customizedCode === customizedCode) {
+          await this.saveCustomized();
+        }
       }
     }
   }
