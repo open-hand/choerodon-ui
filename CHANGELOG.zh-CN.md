@@ -18,6 +18,7 @@ timeline: true
 - 🌟 `<pro>Picture`: 新增 `wheelMode`，支持默认行为（`auto`）、仅缩放（`zoom`）或仅切换图片（`switch`）。`Picture.Provider` 和 `Modal.preview` 也支持此配置。
 - 🌟 `<pro>Table`: 新增 `headerAndButtonsInOneLine` 属性。
 - 🌟 `<pro>Table`: 新增 `combineSortCustomized` 属性。
+- 🌟 `<pro>Table`: 新增 `syncColumnHiddenToCustomized` 属性。
 - 💄 `<pro>Board`: 完善了 Board 内置界面文案和默认视图名称的多语言支持。
 - 💄 `<pro>Lov`: 树形下拉支持根节点分页，异步子节点支持加载更多。
 - 💄 `<pro>Table`: 优化树形表格中子节点分页查询按钮的位置。
@@ -32,6 +33,7 @@ timeline: true
 - 🐞 `<pro>DateTimePicker`: 修复设置 inputReadOnly 后，初始值为空时从面板选中的日期在失焦后未保存的问题。
 - 🐞 `<pro>Output`: 修复 Output 自定义多行内容未溢出时误弹 Tooltip 的问题。
 - 🐞 `<pro>ColorPicker`: 修复颜色值变更后，切换到渐变模式时错误沿用旧渐变配置的问题。
+- 🐞 `<pro>Table`: 修复个性化设置中的恢复默认未清除自定义高度的问题。
 
 ## 1.6.9
 
