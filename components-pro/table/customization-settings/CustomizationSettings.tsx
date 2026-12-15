@@ -1,12 +1,11 @@
 import React, { FunctionComponent, Key, MouseEvent, ReactElement, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { action, set, toJS } from 'mobx';
+import { action, has, remove, set, toJS } from 'mobx';
 import noop from 'lodash/noop';
 import defaultTo from 'lodash/defaultTo';
 import isObject from 'lodash/isObject';
 import Collapse from 'choerodon-ui/lib/collapse';
 import CollapsePanel from 'choerodon-ui/lib/collapse/CollapsePanel';
-import { toPx } from 'choerodon-ui/lib/_util/UnitConvertor';
 import { getColumnKey, getColumnLock } from '../utils';
 import ColumnGroups from './column-groups';
 import DataSet from '../../data-set/DataSet';
@@ -84,7 +83,7 @@ const CustomizationSettings: FunctionComponent<CustomizationSettingsProps> = fun
   const tableRecord: Record = useMemo(() => new DataSet({
     data: [
       {
-        heightType: tableStore.heightType,
+        heightType: customized.heightType,
         height: tableStore.totalHeight,
         heightDiff: diff(tableStore.totalHeight),
         aggregation: tableStore.aggregation,
@@ -159,16 +158,21 @@ const CustomizationSettings: FunctionComponent<CustomizationSettingsProps> = fun
   }), [customizedColumns, tableStore]);
   const handleRestoreTable = useCallback(action((e: MouseEvent<any>) => {
     e.stopPropagation();
-    const { originalHeightType, props: { style } } = tableStore;
-    const defaultHeight = defaultTo(toPx(style && style.height), tableStore.totalHeight);
-    tableStore.node.handleHeightTypeChange(true);
-    tableRecord.set({
-      heightType: originalHeightType,
-      height: defaultHeight,
-      heightDiff: diff(defaultHeight),
-      pageSize: String(dataSet.props.pageSize),
-    });
-  }), [tableRecord, tableStore]);
+    if (tableStore.heightChangeable) {
+      const { tempCustomized } = tableStore;
+      remove(tempCustomized, 'height');
+      remove(tempCustomized, 'heightDiff');
+      set(tempCustomized, 'heightType', undefined);
+      tableStore.node.handleHeightTypeChange(true);
+      const { totalHeight } = tableStore;
+      tableRecord.init({
+        heightType: undefined,
+        height: totalHeight,
+        heightDiff: diff(totalHeight),
+      });
+    }
+    tableRecord.set('pageSize', String(dataSet.props.pageSize));
+  }), [dataSet, tableRecord, tableStore]);
   const handleRestoreColumns = useCallback(action((e: MouseEvent<any>) => {
     e.stopPropagation();
     const { props: { columns, children } } = tableStore;
@@ -196,6 +200,9 @@ const CustomizationSettings: FunctionComponent<CustomizationSettingsProps> = fun
     const beforePageSize = dataSet.pageSize;
     const { tempCustomized, aggregation, props: { onAggregationChange } } = tableStore;
     tableStore.tempCustomized = { columns: {} };
+    if (has(tempCustomized, 'heightType') && tempCustomized.heightType === undefined) {
+      remove(tempCustomized, 'heightType');
+    }
     tableStore.saveCustomized(tempCustomized, { columnDataSet, params });
     tableStore.initColumns();
     tableStore.node.handleHeightTypeChange();

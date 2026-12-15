@@ -32,6 +32,7 @@ timeline: true
 - 🐞 `<pro>DateTimePicker`: Fixed the issue where the value was not saved when the inputReadOnly property was set to true and the initial value was empty.
 - 🐞 `<pro>Output`: Fixed `Output` showing an overflow tooltip when custom multiline content fits.
 - 🐞 `<pro>ColorPicker`: Fixed an issue where switching to gradient mode after the color value changed could reuse the previous gradient settings.
+- 🐞 `<pro>Table`: Fixed the issue where resetting to default in personalized settings didn't clear custom heights.
 
 ## 1.6.9
 

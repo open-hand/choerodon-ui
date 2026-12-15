@@ -1,5 +1,5 @@
 import React, { Children, CSSProperties, isValidElement, Key, ReactNode } from 'react';
-import { action, computed, get, IReactionDisposer, observable, ObservableMap, reaction, runInAction, set } from 'mobx';
+import { action, computed, get, has, IReactionDisposer, observable, ObservableMap, reaction, runInAction, set } from 'mobx';
 import classNames from 'classnames';
 import { DragUpdate } from 'react-beautiful-dnd';
 import sortBy from 'lodash/sortBy';
@@ -1094,27 +1094,15 @@ export default class TableStore {
   @computed
   get computedHeight(): number | undefined {
     if (this.heightChangeable) {
-      const {
-        customized: { heightType, height, heightDiff },
-        tempCustomized,
-      } = this;
-      const tempHeightType = get(tempCustomized, 'heightType');
-      if (tempHeightType) {
-        if (tempHeightType === TableHeightType.fixed) {
-          return get(tempCustomized, 'height');
-        }
-        if (tempHeightType === TableHeightType.flex) {
-          return this.screenHeight - (get(tempCustomized, 'heightDiff') || 0);
-        }
-        return undefined;
+      const { heightCustomization } = this;
+      const heightType = get(heightCustomization, 'heightType');
+      if (heightType === TableHeightType.fixed) {
+        return get(heightCustomization, 'height');
       }
-      if (heightType) {
-        if (heightType === TableHeightType.fixed) {
-          return height;
-        }
-        if (heightType === TableHeightType.flex) {
-          return this.screenHeight - (heightDiff || 0);
-        }
+      if (heightType === TableHeightType.flex) {
+        return this.screenHeight - (get(heightCustomization, 'heightDiff') || 0);
+      }
+      if (heightType === TableHeightType.auto) {
         return undefined;
       }
     }
@@ -1286,13 +1274,15 @@ export default class TableStore {
     return undefined;
   }
 
+  private get heightCustomization(): TableCustomized {
+    const { tempCustomized, customized } = this;
+    // 临时配置中显式设为 undefined 表示恢复组件默认高度。
+    return has(tempCustomized, 'heightType') ? tempCustomized : customized;
+  }
+
   get heightType(): TableHeightType {
     if (this.heightChangeable) {
-      const tempHeightType = get(this.tempCustomized, 'heightType');
-      if (tempHeightType !== undefined) {
-        return tempHeightType;
-      }
-      const { heightType } = this.customized;
+      const heightType = get(this.heightCustomization, 'heightType');
       if (heightType !== undefined) {
         return heightType;
       }
