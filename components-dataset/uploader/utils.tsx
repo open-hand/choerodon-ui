@@ -277,16 +277,31 @@ function uploadChunks(
     });
     resetProgressNotifyState(attachment);
     const queue = new PromiseQueue(threads);
-    
+    let firstFailure: { error: unknown } | undefined;
+
     // 将queue存储到attachment中，以便后续中断
     attachment.uploadQueue = queue;
-    
+
     chunks.forEach(chunk => {
       if (chunk.status !== 'success') {
-        queue.add(() => uploadChunk(props, attachment, chunk, attachmentUUID, context));
+        queue.add(async () => {
+          try {
+            await uploadChunk(props, attachment, chunk, attachmentUUID, context);
+          } catch (error) {
+            if (!firstFailure) {
+              firstFailure = { error };
+              queue.stop();
+            }
+          }
+        });
       }
     });
-    return queue.ready();
+    // 等待已启动的分片结束后再抛出首个错误。
+    return queue.ready().then(() => {
+      if (firstFailure && !attachment.aborted) {
+        throw firstFailure.error;
+      }
+    });
   }
   return Promise.resolve();
 }

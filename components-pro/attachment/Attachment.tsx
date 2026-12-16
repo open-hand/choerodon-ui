@@ -539,14 +539,45 @@ export default class Attachment extends FormField<AttachmentProps> {
       this.attachments = [...attachments];
     }
     if (uploadImmediately) {
-      try {
-        await Promise.all(attachments.map((attachment) => this.upload(attachment, secretLevelHeadersInfo)));
-      } finally {
-        runInAction(() => this.uploadWithoutUuid = false);
-        this.changeOrder();
-      }
+      await this.uploadBatch(attachments, secretLevelHeadersInfo);
     } else {
       runInAction(() => this.uploadWithoutUuid = false);
+    }
+  }
+
+  private async uploadBatch(attachments: AttachmentFile[], extraHeaders: object): Promise<void> {
+    const isBatch = attachments.length > 1;
+    try {
+      const uploadPending = async (batch: AttachmentFile[]): Promise<void> => {
+        await Promise.all(batch.map(attachment => this.upload(attachment, extraHeaders, isBatch)));
+        if (!isBatch) {
+          return;
+        }
+        const failed = batch.filter(attachment => attachment.status === 'error' && !attachment.invalid);
+        if (failed.length === 0) {
+          return;
+        }
+        const result = await Modal.confirm({
+          title: $l('Attachment', 'batch_upload_retry_confirm'),
+          children: (
+            <div style={{ maxHeight: '2rem', overflowY: 'auto', overflowWrap: 'break-word' }}>
+              {failed.map(({ uid, name }) => <div key={uid}>{name}</div>)}
+            </div>
+          ),
+        });
+        if (result !== 'ok') {
+          return;
+        }
+        const currentAttachments = this.attachments || [];
+        const retryAttachments = failed.filter(attachment => currentAttachments.includes(attachment) && attachment.status === 'error');
+        if (retryAttachments.length > 0) {
+          await uploadPending(retryAttachments);
+        }
+      };
+      await uploadPending(attachments);
+    } finally {
+      runInAction(() => this.uploadWithoutUuid = false);
+      this.changeOrder();
     }
   }
 
@@ -599,16 +630,11 @@ export default class Attachment extends FormField<AttachmentProps> {
           return;
         }
       }
-      try {
-        await Promise.all(uploadAttachments.map((attachment) => this.upload(attachment, secretLevelHeadersInfo)));
-      } finally {
-        runInAction(() => this.uploadWithoutUuid = false);
-        this.changeOrder();
-      }
+      await this.uploadBatch(uploadAttachments, secretLevelHeadersInfo);
     }
   }
 
-  async upload(attachment?: AttachmentFile, extraHeaders?: object) {
+  async upload(attachment?: AttachmentFile, extraHeaders?: object, keepFailed = false) {
     if (!attachment) {
       return this.uploadAll();
     }
@@ -659,8 +685,21 @@ export default class Attachment extends FormField<AttachmentProps> {
         });
       }
     } catch (e) {
-      this.removeAttachment(attachment);
-      throw e;
+      if (!keepFailed) {
+        this.removeAttachment(attachment);
+        throw e;
+      }
+      if (attachment.aborted || attachment.status === 'aborted') {
+        this.removeAttachment(attachment);
+      } else {
+        runInAction(() => {
+          attachment.status = 'error';
+          if (e instanceof Error && !attachment.errorMessage) {
+            attachment.errorMessage = e.message;
+          }
+          this.checkValidity();
+        });
+      }
     }
   }
 

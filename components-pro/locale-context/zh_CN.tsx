@@ -277,6 +277,7 @@ const locale: Locale = {
     file: '文件',
     directory: '文件夹',
     batch_max_file_count: '本次选择了 {count} 个文件，超过单次上传最大限制 {max} 个，建议压缩或分批上传。继续上传将只上传前 {max} 个文件。',
+    batch_upload_retry_confirm: '以下文件上传失败，是否重新上传？',
     required: '(必填)',
   },
   Modal: {
