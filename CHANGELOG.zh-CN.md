@@ -23,6 +23,7 @@ timeline: true
 - 💄 `<pro>Lov`: 树形下拉支持根节点分页，异步子节点支持加载更多。
 - 💄 `<pro>Table`: 优化树形表格中子节点分页查询按钮的位置。
 - 💄 `<pro>Table`: 优化 selectionBoxRenderer 属性支持自定义 treebox 模式下的勾选框。
+- 💄 `<pro>Attachment`: 支持批量上传失败提示和批量重试。
 - 🐞 `<pro>Select`: 修复不可输入的单选下拉框在已有选中值时，聚焦后仍显示文本插入光标的问题。
 - 🐞 `<pro>PerformanceTable`: 修复开启 showScrollArrow 时，横向滚动条遮挡表尾内容的问题。
 - 🐞 `<pro>Board`: 修复 Board 自定义表格换源后数据未更新，以及关闭`autoQuery` 时恢复视图未触发`onChange` 的问题。

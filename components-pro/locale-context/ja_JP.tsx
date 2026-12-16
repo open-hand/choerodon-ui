@@ -280,6 +280,7 @@ const locale: Locale = {
     file: '書類です',
     directory: 'フォルダです',
     batch_max_file_count: '今回は {count} 個のファイルが選択され、1 回のアップロードの上限である {max} 個を超えています。圧縮するか、分割してアップロードすることをお勧めします。続行すると、先頭の {max} 個のファイルのみアップロードされます。',
+    batch_upload_retry_confirm: '以下のファイルのアップロードに失敗しました。再アップロードしますか？',
     required: '(必須)',
   },
   Modal: {

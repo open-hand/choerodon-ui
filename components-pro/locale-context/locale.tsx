@@ -280,6 +280,7 @@ export interface Locale extends DataSetLocale {
     file: string;
     directory: string;
     batch_max_file_count: string;
+    batch_upload_retry_confirm: string;
     file_not_exist: string;
     required: string;
   };
