@@ -15,6 +15,7 @@ timeline: true
 
 ---
 
+- 🌟 `configure`: Added `tableAdvancedFilterGetPopupContainer` property.
 - 🌟 `<pro>Picture`: Added `wheelMode` to keep the default wheel behavior (`auto`), zoom only (`zoom`), or switch images only (`switch`). `Picture.Provider` and `Modal.preview` also support this option.
 - 🌟 `<pro>Table`: Added the `headerAndButtonsInOneLine` property.
 - 🌟 `<pro>Table`: Added the `combineSortCustomized` property.
@@ -35,6 +36,7 @@ timeline: true
 - 🐞 `<pro>Output`: Fixed `Output` showing an overflow tooltip when custom multiline content fits.
 - 🐞 `<pro>ColorPicker`: Fixed an issue where switching to gradient mode after the color value changed could reuse the previous gradient settings.
 - 🐞 `<pro>Table`: Fixed the issue where resetting to default in personalized settings didn't clear custom heights.
+- 🐞 `<pro>Table`: Fixed an issue where canceling advanced table filters cleared previously applied conditions.
 
 ## 1.6.9
 

@@ -116,6 +116,7 @@ const prefixCls = getConfig('prefixCls');
 | tableFilterAdapter | Table 筛选条请求适配器 | ({ type, config, searchCode, queryDataSet} )=>AxiosRequestConfig | |
 | tableFilterSuffix | Table 筛选条按钮预留区 | ReactNode | |
 | tableFilterSearchText | Table 筛选条快速搜索参数名 | string | 'params' |
+| tableAdvancedFilterGetPopupContainer | 设置 Table 动态筛选条中高级筛选气泡框的挂载容器。回调接收触发按钮的 DOM 节点，并返回用作容器的 `HTMLElement`。 | `(triggerNode: Element) => HTMLElement` | 未配置时沿用 `Popover` 的默认挂载逻辑 |
 | tableAutoHeightDiff | Table 自动高度误差值配置 | number | 80 |
 | confirm | 变更检查行为自定义，可与[modifiedCheckMessage](/components-pro/data-set/#API)关联使用(source - 修改提示信息来源 查询条：'query' 翻页： undefined) | (message: any, dataSet?: DataSet, source?: string) => Promise<boolean>  | async (message) => (await confirm(message)) !== 'cancel' |
 | customizable | 是否开启个性化 | boolean \| [Customizable](#Customizable) | false |
@@ -229,6 +230,19 @@ const prefixCls = getConfig('prefixCls');
 | addNewOptionPromptRender | Select Lov 新增选项功能渲染函数 | (props: { type: 'prompt' \| 'noDataPrompt'; component: 'Select' \| 'Lov'; renderEmptyComponent: string; record?: Record; field?: Field; code?: string; path: string; disabledTooltip?: TooltipProps; onClick?: (path: string, record?: Record, field?: Field) => void; \[key: string\]: any; }) => ReactNode |  |
 | duplicateKey | 重复 key 处理的配置: 对象或者钩子。`disable` 控制是否禁用重复项，`showWarning` 是否显示重复项提示，两者默认均为 `true`。`componentName` 包含 Select Lov Table | { disable?: boolean; showWarning?: boolean } \| (componentName: string) => { disable?: boolean; showWarning?: boolean } | { disable: false, showWarning: true } |
 | uploadAlwaysShowActions | Upload\Attachment 组件设置操作按钮是否常显 | boolean |  |
+
+### 自定义高级筛选气泡框容器
+
+例如，将气泡框挂载到触发按钮的父元素：
+
+```jsx
+import { configure } from 'choerodon-ui';
+
+configure({
+  tableAdvancedFilterGetPopupContainer: triggerNode =>
+    triggerNode.parentElement ?? triggerNode.ownerDocument.body,
+});
+```
 
 ### Customizable
 
