@@ -1603,6 +1603,7 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
           title={$l('Table', 'ad_search_title')}
           content={PopoverContent}
           overlayClassName={`${prefixCls}-new-filter-popover`}
+          getPopupContainer={getConfig('tableAdvancedFilterGetPopupContainer')}
           trigger="click"
           visible={this.visible}
           ref={this.saveAdvancedFilterContainerRef}

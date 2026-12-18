@@ -112,6 +112,7 @@ const prefixCls = getConfig('prefixCls');
 | tableFilterAdapter | Table 筛选条请求适配器 | ({ type, config, searchCode, queryDataSet} )=>AxiosRequestConfig | |
 | tableFilterSuffix | Table 筛选条按钮预留区 | ReactNode | |
 | tableFilterSearchText | Table 筛选条快速搜索参数名 | string | 'params' |
+| tableAdvancedFilterGetPopupContainer | Sets the mount container for the advanced filter popover in the Table dynamic filter bar. The callback receives the trigger button's DOM node and returns the `HTMLElement` to use as the container. | `(triggerNode: Element) => HTMLElement` | Uses the default `Popover` mounting behavior when omitted |
 | tableAutoHeightDiff | Table 自动高度误差值配置 | number | 80 |
 | confirm | 变更检查行为自定义，可与[modifiedCheckMessage](/components-pro/data-set/#API)关联使用(source - 修改提示信息来源 查询条：'query' 翻页： undefined) | (message: any, dataSet?: DataSet, source?: string) => Promise<boolean>  | async (message) => (await confirm(message)) !== 'cancel' |
 | customizable | 是否开启个性化 | boolean \| [Customizable](#Customizable) | false |
@@ -226,6 +227,19 @@ const prefixCls = getConfig('prefixCls');
 | addNewOptionPromptRender | Select Lov 新增选项功能渲染函数 | (props: { type: 'prompt' \| 'noDataPrompt'; component: 'Select' \| 'Lov'; renderEmptyComponent: string; record?: Record; field?: Field; code?: string; path: string; disabledTooltip?: TooltipProps; onClick?: (path: string, record?: Record, field?: Field) => void; \[key: string\]: any; }) => ReactNode |  |
 | duplicateKey | Configuration for handling duplicate keys: Object or hook. `disable` controls whether to disable duplicates, `showWarning` determines whether to display a warning for duplicates, and both are defaulted to `true`. `componentName` includes Select, Lov, Table | { disable?: boolean; showWarning?: boolean } \| (componentName: string) => { disable?: boolean; showWarning?: boolean } | { disable: false, showWarning: true } |
 | uploadAlwaysShowActions | Set the display status of the operation buttons for the Upload\Attachment component | boolean |  |
+
+### Customizing the advanced filter popover container
+
+For example, mount the popover to the trigger button's parent element:
+
+```jsx
+import { configure } from 'choerodon-ui';
+
+configure({
+  tableAdvancedFilterGetPopupContainer: triggerNode =>
+    triggerNode.parentElement ?? triggerNode.ownerDocument.body,
+});
+```
 
 ### Customizable
 

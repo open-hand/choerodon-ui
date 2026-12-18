@@ -15,6 +15,7 @@ timeline: true
 
 ---
 
+- 🌟 `configure`: 新增 `tableAdvancedFilterGetPopupContainer` 属性。
 - 🌟 `<pro>Picture`: 新增 `wheelMode`，支持默认行为（`auto`）、仅缩放（`zoom`）或仅切换图片（`switch`）。`Picture.Provider` 和 `Modal.preview` 也支持此配置。
 - 🌟 `<pro>Table`: 新增 `headerAndButtonsInOneLine` 属性。
 - 🌟 `<pro>Table`: 新增 `combineSortCustomized` 属性。

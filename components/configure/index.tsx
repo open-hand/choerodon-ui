@@ -262,6 +262,7 @@ export interface Config extends DataSetConfig {
   tableFilterAdapter?: TableFilterAdapterProps;
   tableFilterSuffix?: Suffixes[];
   tableFilterSearchText?: string;
+  tableAdvancedFilterGetPopupContainer?: (triggerNode: Element) => HTMLElement;
   tableAutoHeightDiff?: number;
   performanceTableAutoHeight?: boolean | { type: TableAutoHeightType, diff: number };
   tableShowRemovedRow?: boolean;
