@@ -36,6 +36,7 @@ timeline: true
 - 🐞 `<pro>Output`: Fixed `Output` showing an overflow tooltip when custom multiline content fits.
 - 🐞 `<pro>ColorPicker`: Fixed an issue where switching to gradient mode after the color value changed could reuse the previous gradient settings.
 - 🐞 `<pro>Table`: Fixed the issue where resetting to default in personalized settings didn't clear custom heights.
+- 🐞 `<pro>Table`: Fixed an issue where canceling advanced table filters cleared previously applied conditions.
 
 ## 1.6.9
 

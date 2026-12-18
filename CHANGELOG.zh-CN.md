@@ -36,6 +36,7 @@ timeline: true
 - 🐞 `<pro>Output`: 修复 Output 自定义多行内容未溢出时误弹 Tooltip 的问题。
 - 🐞 `<pro>ColorPicker`: 修复颜色值变更后，切换到渐变模式时错误沿用旧渐变配置的问题。
 - 🐞 `<pro>Table`: 修复个性化设置中的恢复默认未清除自定义高度的问题。
+- 🐞 `<pro>Table`: 修复表格高级筛选取消时清空已应用条件的问题。
 
 ## 1.6.9
 

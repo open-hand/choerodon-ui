@@ -433,6 +433,15 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
  */
   @observable visible: boolean;
 
+  private advancedFilterSnapshot?: {
+    dataSetSnapshot: ReturnType<DataSet['snapshot']>;
+    records: { record: Record; data: object; status: RecordStatus; dirtyData: Record['dirtyData'] }[];
+    expType?: string;
+    searchExp?: string;
+    menuRecord?: Record;
+    conExpression?: string;
+  };
+
   @observable shouldLocateData: boolean;
 
   @observable showExpandIcon: boolean;
@@ -1272,6 +1281,35 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
     return OPERATOR_TYPE[type.toUpperCase()].includes(value);
   }
 
+  @autobind
+  @action
+  handleFilterOpen() {
+    if (this.visible) return;
+    const { dataSet } = this.props;
+    const newFilterDataSet: DataSet = dataSet.getState(NEWFILTERDATASET);
+    const menuRecord: Record | undefined = dataSet.getState(MENUDATASET).current;
+    const dataSetSnapshot = newFilterDataSet.snapshot();
+    const records = [...newFilterDataSet.records];
+    dataSetSnapshot.records = records;
+    this.advancedFilterSnapshot = {
+      dataSetSnapshot,
+      records: records.map(record => ({
+        record,
+        data: toJS(record.data),
+        status: record.status,
+        dirtyData: record.dirtyData && observable.map([...record.dirtyData.entries()]),
+      })),
+      expType: dataSet.getState(EXPTYPE),
+      searchExp: dataSet.getState(SEARCHEXP),
+      menuRecord,
+      conExpression: menuRecord?.get('conExpression'),
+    };
+    if (!newFilterDataSet.length) {
+      newFilterDataSet.create();
+    }
+    this.visible = true;
+  }
+
   /**
    * 高级筛选弹窗确认
    */
@@ -1279,9 +1317,10 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
   async handleFilterOk() {
     const { dataSet, autoQuery } = this.props;
     const newFilterDataSet = dataSet.getState(NEWFILTERDATASET);
+    const snapshot = this.advancedFilterSnapshot;
     const res = await newFilterDataSet.validate();
     const customizeExpTypeValidation = !this.refCustomizeExpTypeEditor || await this.refCustomizeExpTypeEditor.checkValidity();
-    if (res && customizeExpTypeValidation) {
+    if (snapshot && res && customizeExpTypeValidation && snapshot === this.advancedFilterSnapshot) {
       // 初始状态下移除空行
       if (newFilterDataSet.length !== 1) {
         newFilterDataSet.map(r => {
@@ -1292,6 +1331,7 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
         });
       }
       const checkResult = await dataSet.modifiedCheck(undefined, dataSet, 'query');
+      if (snapshot !== this.advancedFilterSnapshot) return;
       if (checkResult) {
         const jsonData = newFilterDataSet.toJSONData();
         processFilterParam(dataSet);
@@ -1299,6 +1339,7 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
         // 更新筛选条状态
         this.setConditionStatus(status);
         if (autoQuery) dataSet.query();
+        this.advancedFilterSnapshot = undefined;
         runInAction(() => {
           this.visible = false;
         });
@@ -1312,18 +1353,31 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
    * 高级筛选弹窗取消
    */
   @autobind
+  @action
   handleFilterCancel() {
     const { dataSet } = this.props;
-    const newFilterDataSet = dataSet.getState(NEWFILTERDATASET);
-    const orgValue = dataSet.getState(ORIGINALVALUEOBJ).advance;
-    newFilterDataSet.loadData(orgValue);
-    this.setConditionStatus(dataSet.getState(CONDITIONSTATUS));
-    runInAction(() => {
-      if (this.refCustomizeExpTypeEditor && this.refCustomizeExpTypeEditor.validationResults && this.refCustomizeExpTypeEditor.validationResults.length > 0) {
-        this.refCustomizeExpTypeEditor.validationResults = undefined;
+    const snapshot = this.advancedFilterSnapshot;
+    if (snapshot && snapshot.dataSetSnapshot.dataSet === dataSet.getState(NEWFILTERDATASET)) {
+      const { dataSetSnapshot, records, expType, searchExp, menuRecord, conExpression } = snapshot;
+      records.forEach(({ record, data, status, dirtyData }) => {
+        record.data = data;
+        record.status = status;
+        record.dirtyData = dirtyData;
+        record.cancelReportValidity();
+        record.validationErrors?.clear();
+      });
+      dataSetSnapshot.dataSet.restore(dataSetSnapshot);
+      dataSet.setState(EXPTYPE, expType);
+      dataSet.setState(SEARCHEXP, searchExp);
+      if (menuRecord && dataSet.getState(MENUDATASET).current === menuRecord) {
+        menuRecord.set('conExpression', conExpression);
       }
-      this.visible = false;
-    })
+    }
+    this.advancedFilterSnapshot = undefined;
+    if (this.refCustomizeExpTypeEditor && this.refCustomizeExpTypeEditor.validationResults && this.refCustomizeExpTypeEditor.validationResults.length > 0) {
+      this.refCustomizeExpTypeEditor.validationResults = undefined;
+    }
+    this.visible = false;
   }
 
   @autobind
@@ -1613,14 +1667,7 @@ export default class TableDynamicFilterBar extends Component<TableDynamicFilterB
             className={`${prefixCls}-new-filter-popover-icon`}
             icon="filter2"
             color={newFilterDataSet && newFilterDataSet.some(r => r.status !== 'sync') ? ButtonColor.primary : ButtonColor.dark}
-            onClick={() => {
-              if (!newFilterDataSet.length) {
-                newFilterDataSet.create();
-              }
-              runInAction(() => {
-                this.visible = true;
-              })
-            }}
+            onClick={this.handleFilterOpen}
           />
         </Popover>
       );
