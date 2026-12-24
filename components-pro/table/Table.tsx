@@ -796,10 +796,6 @@ export interface TableProps extends DataSetComponentProps {
    */
   customizable?: boolean | undefined;
   /**
-   * 加载个性化时，用列配置补齐缺失的 hidden。默认关闭。
-   */
-  syncColumnHiddenToCustomized?: boolean;
-  /**
    * 个性化加载回调函数
    */
   onCustomizedLoad?: (TableCustomized) => Promise<any>;
@@ -996,7 +992,6 @@ export default class Table extends DataSetComponent<TableProps> {
     fullColumnWidth: true,
     multiDragSelectMode: MultiDragSelectMode.keyboard,
     combineColumnFilter: true,
-    syncColumnHiddenToCustomized: false,
   };
 
   tableStore: TableStore = new TableStore(this);
@@ -2141,7 +2136,6 @@ export default class Table extends DataSetComponent<TableProps> {
       'customizable',
       'customizedBtn',
       'customizedCode',
-      'syncColumnHiddenToCustomized',
       'combineSortCustomized',
       'dragColumn',
       'dragRow',

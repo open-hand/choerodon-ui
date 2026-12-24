@@ -106,7 +106,6 @@ subtitle: 表格
 | showAllPageSelectionButton | 是否显示切换跨页全选按钮  | boolean | |
 | customizable | 是否显示个性化设置入口按钮  | boolean | [globalConfig.customizable](/components/configure#API) |
 | customizedCode | 个性化编码，设置后默认将会存储列拖拽等个性化设置更改到 localStorage，如果要存储到后端, 请重写[全局配置](/components/configure)中的表格个性化钩子： `customizedSave` `customizedLoad` | string | |
-| syncColumnHiddenToCustomized | When personalization is enabled, set this prop to `true` to fill in missing `hidden` fields from explicit column settings when loading personalization. Existing `true` or `false` values are preserved. The configuration is saved automatically only if at least one field is filled in. | boolean | false |
 | clientExportQuantity | 客户端查询导出，查询数目设置  | number | |
 | treeQueryExpanded | 树形结构下queryBar触发查询,自动展开树形结构  | boolean | |
 | aggregation | 是否是聚合视图， 若有个性化则以个性化配置为主  | boolean | |

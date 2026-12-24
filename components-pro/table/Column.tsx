@@ -267,8 +267,7 @@ const Column: IColumn = function Column() {
 };
 
 Column.__PRO_TABLE_COLUMN = true;
-// 保留未传 hidden 和显式传入 false 的区别，供表格加载个性化时使用。
-Column.defaultProps = { ...ColumnDefaultProps, hidden: undefined };
+Column.defaultProps = ColumnDefaultProps;
 export default Column;
 
 export function minColumnWidth(col: ColumnProps, store: TableStore): number {
