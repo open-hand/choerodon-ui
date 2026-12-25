@@ -339,6 +339,10 @@ export type TableFilterBarButtonIconItem = {
 export type TableFilterBarButtonIcon = undefined | boolean | TableFilterBarButtonIconItem;
 
 export type CombineSortConfig = {
+  /** 组合排序入口的文案，不设置时只显示图标。 */
+  buttonText?: ReactNode;
+  /** 组合排序入口的按钮属性，不覆盖点击逻辑。 */
+  buttonProps?: Omit<ButtonProps, 'children' | 'onClick'>;
   /**
    * 当前页排序(前端排序)
    */

@@ -4,6 +4,7 @@ import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react-lite';
 import { FieldType, SortOrder } from 'choerodon-ui/pro/lib/data-set/enum';
 import pick from 'lodash/pick';
+import classNames from 'classnames';
 import Icon from 'choerodon-ui/lib/icon';
 import Popover from 'choerodon-ui/lib/popover';
 import Tag from 'choerodon-ui/lib/tag';
@@ -408,8 +409,11 @@ const CombineSort: FunctionComponent<CombineSortProps> = function CombineSort(pr
         icon="paixu-xia"
         funcType={FuncType.link}
         color={ButtonColor.primary}
-        className={`${sortPrefixCls}-trigger-button`}
-      />
+        {...sortConfig?.buttonProps}
+        className={classNames(`${sortPrefixCls}-trigger-button`, sortConfig?.buttonProps?.className)}
+      >
+        {sortConfig?.buttonText}
+      </Button>
     </Popover>
   );
 }
