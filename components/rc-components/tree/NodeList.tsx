@@ -178,6 +178,22 @@ const RefNodeList: React.RefForwardingComponent<NodeListRef, NodeListProps> = (p
   // =============================== Ref ================================
   const listRef = React.useRef<ListRef>(null);
   const indentMeasurerRef = React.useRef<HTMLDivElement>(null);
+  const listAnchorRef = React.useRef<HTMLDivElement>(null);
+
+  React.useLayoutEffect(() => {
+    if (virtual === false || !height || !itemHeight) {
+      return;
+    }
+
+    const list = listAnchorRef.current?.nextElementSibling;
+    const thumbs = list?.getElementsByClassName(`${prefixCls}-list-scrollbar-thumb`);
+    if (thumbs) {
+      for (let i = 0; i < thumbs.length; i += 1) {
+        thumbs[i].setAttribute('data-scrollbar-thumb', 'true');
+      }
+    }
+  }, [height, itemHeight, prefixCls, virtual]);
+
   React.useImperativeHandle(ref, () => ({
     scrollTo: scroll => {
       const { current } = listRef;
@@ -344,6 +360,7 @@ const RefNodeList: React.RefForwardingComponent<NodeListRef, NodeListProps> = (p
       </div>
 
       <div
+        ref={listAnchorRef}
         className={`${prefixCls}-treenode`}
         aria-hidden
         style={{
