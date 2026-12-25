@@ -2500,8 +2500,18 @@ export default class TableStore {
       const { 
         currentDataSort,
         allDataSort,
+        showSortOption,
+        buttonText,
+        buttonProps,
       } = combineSortConfig;
+      // 只定制按钮外观时，保留未配置排序范围时的默认行为。
+      if (currentDataSort === undefined && allDataSort === undefined && showSortOption === undefined &&
+        (buttonText !== undefined || buttonProps !== undefined)) {
+        return combineSortConfig;
+      }
       const processConfig: CombineSortConfig = {
+        buttonText,
+        buttonProps,
         showSortOption: SortRangeOption.allDataSort,
       };
 
