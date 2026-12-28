@@ -299,7 +299,7 @@ export default class Anchor extends Component<AnchorProps, AnchorState> {
     };
 
     const anchorContent = (
-      <div className={wrapperClass} style={wrapperStyle}>
+      <div className={wrapperClass} style={wrapperStyle} data-scrollbar="hover">
         <div className={anchorClass}>
           <div className={`${prefixCls}-ink`}>
             <span className={inkClass} ref={this.saveInkNode} />

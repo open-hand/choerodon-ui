@@ -102,7 +102,7 @@ const PopupContent: React.FC<{
   return (
     <div>
       <div className={`${arrowCls} ${arrowCls}-${theme}`} style={{...arrowStyle, ...arrowAdjustPosition}} />
-      <div className={`${contentCls} ${contentCls}-${theme}`} style={popupInnerStyle}>
+      <div className={`${contentCls} ${contentCls}-${theme}`} style={popupInnerStyle} data-scrollbar="hover">
         {toJS(content)}
       </div>
     </div>

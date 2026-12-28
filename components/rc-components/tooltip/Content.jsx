@@ -43,7 +43,7 @@ export default class Content extends Component {
   render() {
     const { overlay, prefixCls, id, theme } = this.props;
     return (
-      <div className={`${prefixCls}-inner ${prefixCls}-inner-${theme}`} id={id} ref={this.innerRef}>
+      <div className={`${prefixCls}-inner ${prefixCls}-inner-${theme}`} id={id} ref={this.innerRef} data-scrollbar="hover">
         {typeof overlay === 'function' ? overlay() : overlay}
       </div>
     );

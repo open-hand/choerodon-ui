@@ -189,7 +189,12 @@ export default class Steps extends Component {
     });
     const menu = () => {
       return <div ref={dom => { this.menuRef = dom }}>
-        <Menu onClick={this.menuClick} className={`${prefixCls}-dropdown-menu`} selectedKeys={[`${current}`]}>
+        <Menu
+          onClick={this.menuClick}
+          className={`${prefixCls}-dropdown-menu`}
+          selectedKeys={[`${current}`]}
+          data-scrollbar="hover"
+        >
           {
             filteredChildren.map((child, index) => {
               const childProps = {

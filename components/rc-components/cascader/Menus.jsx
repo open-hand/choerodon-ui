@@ -244,7 +244,7 @@ export default class Menus extends Component {
     return (
       <div className={`${prefixCls}-mode-multiple`}>
         {this.getShowOptions().map((options, menuIndex) =>
-          <ul className={`${prefixCls}-menu`} key={menuIndex} style={dropdownMenuColumnStyle}>
+          <ul className={`${prefixCls}-menu`} key={menuIndex} style={dropdownMenuColumnStyle} data-scrollbar="hover">
             {options.map(option => this.getOption(option, menuIndex))}
           </ul>,
         )}

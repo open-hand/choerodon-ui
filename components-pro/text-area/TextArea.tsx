@@ -240,7 +240,10 @@ export default class TextArea<T extends TextAreaProps> extends TextField<T> {
         marginBottom: '0.2rem',
       };
     }
-    const renderedValue = this.renderRenderedValue(undefined, { className: `${this.prefixCls}-renderer-wrapper` });
+    const renderedValue = this.renderRenderedValue(undefined, {
+      className: `${this.prefixCls}-renderer-wrapper`,
+      'data-scrollbar': 'hover',
+    });
     const element = this.wrapperInputNode(renderedValue);
     const children = (
       <>
@@ -281,6 +284,7 @@ export default class TextArea<T extends TextAreaProps> extends TextField<T> {
     }
     return (
       <textarea
+        data-scrollbar="hover"
         {...elementProps}
         {...otherProps}
         placeholder={this.hasFloatLabel && !this.isFocused ? undefined : this.getPlaceholders()[0]}
