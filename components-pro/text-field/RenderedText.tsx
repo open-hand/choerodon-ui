@@ -8,9 +8,12 @@ export interface RenderedTextProps {
   className?: string | undefined;
   isFlat?: boolean | undefined;
   rangeTarget?: 0 | 1;
+  'data-scrollbar'?: string;
 }
 
-const RenderedText: FunctionComponent<RenderedTextProps> = ({ prefixCls, children, onContentChange, hidden, className, isFlat, rangeTarget }) => {
+const RenderedText: FunctionComponent<RenderedTextProps> = ({
+  prefixCls, children, onContentChange, hidden, className, isFlat, rangeTarget, 'data-scrollbar': scrollbar,
+}) => {
   const renderedValueRef = useRef<any>(null);
   const [content, setContent] = useState(null);
   const selfPrefixCls = `${prefixCls}-rendered-value`;
@@ -35,7 +38,7 @@ const RenderedText: FunctionComponent<RenderedTextProps> = ({ prefixCls, childre
     }
   }, [onContentChange, renderedValueRef, content, children, rangeTarget]);
   return (
-    <span key="renderedText" className={classNames(selfPrefixCls, className)} hidden={hidden} style={style}>
+    <span key="renderedText" className={classNames(selfPrefixCls, className)} hidden={hidden} style={style} data-scrollbar={scrollbar}>
       <span className={`${selfPrefixCls}-inner`} ref={renderedValueRef} style={innerStyle}>{children}</span>
     </span>
   );

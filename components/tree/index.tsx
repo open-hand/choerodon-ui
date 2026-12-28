@@ -247,6 +247,7 @@ export default class Tree extends Component<TreeProps, any> {
       <RcTree
         itemHeight={20}
         ref={this.setTreeRef}
+        data-scrollbar="hover"
         {...newProps}
         className={classNames(!showIcon && `${prefixCls}-icon-hide`, className)}
         checkable={checkable ? <span className={`${prefixCls}-checkbox-inner`} /> : 0}

@@ -248,6 +248,7 @@ export default class Notification extends PureComponent<NotificationProps, Notif
       <div className={cls} style={style}>
         <div
           className={scrollCls}
+          data-scrollbar={scrollCls ? 'hover' : undefined}
           style={foldCount ? {
             height: scrollHeight,
           } : undefined}

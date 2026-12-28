@@ -651,7 +651,11 @@ const TabBar: FunctionComponent<TabBarProps> = function TabBar(props) {
         {!showMore && prevButton}
         {!showMore && nextButton}
         <div className={`${prefixCls}-nav-wrap`} ref={navWrapRef}>
-          <div className={`${prefixCls}-nav-scroll`} ref={navScrollRef}>
+          <div
+            className={`${prefixCls}-nav-scroll`}
+            ref={navScrollRef}
+            data-scrollbar="hidden"
+          >
             <div className={navClasses} ref={navRef}>
               {content}
               {!hideAdd && isEditCard && (

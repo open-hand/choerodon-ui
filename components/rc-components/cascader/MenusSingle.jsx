@@ -222,7 +222,12 @@ export default class Menus extends Component {
         <div className={`${prefixCls}-menu-tab`}>
           {tabItemRenderResult || tabItemRender}
         </div>
-        <ul className={`${prefixCls}-menu ${prefixCls}-menu-single `} key={showOptionsIndex} style={dropdownMenuColumnStyleSingle}>
+        <ul
+          className={`${prefixCls}-menu ${prefixCls}-menu-single `}
+          key={showOptionsIndex}
+          style={dropdownMenuColumnStyleSingle}
+          data-scrollbar="hover"
+        >
           {showOptions[showOptionsIndex].map(option => this.getOption(option, showOptionsIndex))}
         </ul>
       </div>

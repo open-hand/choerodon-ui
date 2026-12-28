@@ -833,7 +833,11 @@ export class Cascader<T extends CascaderProps> extends TriggerField<T> {
     }
     return (
       <div key="no_data">
-        <ul className={`${this.prefixCls}-menu`} style={{ ...{ height: 'auto' }, ...dropdownMenuStyleMerge }}>
+        <ul
+          className={`${this.prefixCls}-menu`}
+          style={{ ...{ height: 'auto' }, ...dropdownMenuStyleMerge }}
+          data-scrollbar="hover"
+        >
           <li
             className={`${this.prefixCls}-menu-item ${this.prefixCls}-menu-item-disabled`}
           >
