@@ -89,6 +89,7 @@ import {
   findIndexedSibling,
   findRow,
   getCellVerticalSize,
+  getColumnKey,
   getDateByISOWeek,
   getEditorByColumnAndRecord,
   getHeight,
@@ -1258,6 +1259,68 @@ export default class Table extends DataSetComponent<TableProps> {
   }
 
   @autobind
+  handleKeyDownCapture(e: React.KeyboardEvent<HTMLElement>) {
+    const { tableStore, props: { onKeyDownCapture, onKeyDown } } = this;
+    onKeyDownCapture?.(e);
+    const { keyboard, editing, editors, dataSet, currentEditRecord, columnGroups } = tableStore;
+    const { keyCode, target, ctrlKey, altKey, shiftKey, metaKey } = e;
+    if (this.disabled || !keyboard || !editing || !ctrlKey || altKey || shiftKey || metaKey ||
+      e.isDefaultPrevented() || e.isPropagationStopped() ||
+      ![KeyCode.UP, KeyCode.DOWN, KeyCode.LEFT, KeyCode.RIGHT].includes(keyCode) ||
+      !(target instanceof HTMLElement) || !e.currentTarget.contains(target)) {
+      return;
+    }
+    const sourceEditor = Array.from(editors.values()).find(({ wrap }) => wrap && wrap.contains(target));
+    const record = currentEditRecord || dataSet.current;
+    if (!sourceEditor || !record) {
+      return;
+    }
+
+    // 在编辑器处理方向键之前拦截，避免同时触发数字步进等行为。
+    e.preventDefault();
+    e.stopPropagation();
+    const { column } = sourceEditor.props;
+    const direction = keyCode === KeyCode.UP || keyCode === KeyCode.LEFT ? -1 : 1;
+    const findEditorCell = (key: React.Key, lock: ColumnProps['lock'], targetRecord: Record) => {
+      const cell = findCell(tableStore, key, lock, targetRecord);
+      return cell?.tabIndex === 0 ? cell : undefined;
+    };
+    let cell: ReturnType<typeof findCell>;
+    if (keyCode === KeyCode.LEFT || keyCode === KeyCode.RIGHT) {
+      const { leafs } = columnGroups;
+      const columnIndex = leafs.findIndex(({ column: leafColumn }) => leafColumn === column);
+      if (columnIndex !== -1) {
+        for (let index = columnIndex + direction; index >= 0 && index < leafs.length && !cell; index += direction) {
+          const { key, column: { lock } } = leafs[index];
+          cell = findEditorCell(key, lock, record);
+        }
+      }
+    } else if (!currentEditRecord && sourceEditor.cellNode) {
+      const row = sourceEditor.cellNode.closest('tr');
+      const sibling = direction < 0 ? 'previousElementSibling' : 'nextElementSibling';
+      let nextRow = row?.[sibling];
+      while (nextRow && !cell) {
+        if (nextRow instanceof HTMLTableRowElement && !nextRow.hidden && isCanEdictingRow(nextRow)) {
+          const { index } = nextRow.dataset;
+          const targetRecord = index && dataSet.findRecordById(index);
+          if (targetRecord) {
+            cell = findEditorCell(getColumnKey(column), column.lock, targetRecord);
+          }
+        }
+        nextRow = nextRow[sibling];
+      }
+    }
+    if (cell) {
+      sourceEditor.blur();
+      if (!currentEditRecord && sourceEditor.cellNode) {
+        sourceEditor.hideEditor();
+      }
+      cell.focus();
+    }
+    onKeyDown?.(e);
+  }
+
+  @autobind
   handleKeyDown(e) {
     const { tableStore, props: { clipboard } } = this;
     const { keyboard } = tableStore;
@@ -2198,6 +2261,7 @@ export default class Table extends DataSetComponent<TableProps> {
   getOtherProps() {
     const otherProps = super.getOtherProps();
     otherProps.onKeyDown = this.handleKeyDown;
+    otherProps.onKeyDownCapture = this.handleKeyDownCapture;
     otherProps.onPasteCapture = this.handlePasteCapture;
     otherProps.onMouseDown = this.handleMouseDown;
     const { rowHeight, headerHeight, footerHeight } = this.tableStore;

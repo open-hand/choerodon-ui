@@ -25,6 +25,7 @@ timeline: true
 - 💄 `<pro>Table`: 优化 selectionBoxRenderer 属性支持自定义 treebox 模式下的勾选框。
 - 💄 `<pro>Attachment`: 支持批量上传失败提示和批量重试。
 - 💄 `<pro>Table`: 支持通过 `combineSortConfig` 自定义组合排序按钮的文案和属性。
+- 💄 `<pro>Table`: 新增 `Ctrl + 方向键` 快捷键，支持在可编辑单元格之间切换输入焦点。
 - 🐞 `<pro>Select`: 修复不可输入的单选下拉框在已有选中值时，聚焦后仍显示文本插入光标的问题。
 - 🐞 `<pro>PerformanceTable`: 修复开启 showScrollArrow 时，横向滚动条遮挡表尾内容的问题。
 - 🐞 `<pro>Board`: 修复 Board 自定义表格换源后数据未更新，以及关闭`autoQuery` 时恢复视图未触发`onChange` 的问题。
