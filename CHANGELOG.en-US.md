@@ -26,6 +26,7 @@ timeline: true
 - 💄 `<pro>Attachment`: Added support for batch upload failure prompts and batch retry.
 - 💄 `<pro>Table`: Table now supports customizing the combined sort button’s label and props via `combineSortConfig`.
 - 💄 `<pro>Table`: Added `Ctrl + Arrow Keys` shortcuts to move focus between editable cells.
+- 💄 `<pro>Validator`: Improved text alignment for multiline TextField validation messages.
 - 🐞 `<pro>Select`: Fixed an issue where a non-editable single-select Select with a selected value still displayed a text caret when focused.
 - 🐞 `<pro>PerformanceTable`: Fixed an issue where the horizontal scrollbar covered the `PerformanceTable` footer when `showScrollArrow` was enabled.
 - 🐞 `<pro>Board`: Fixed stale data after switching a Board custom table's dataSet and missing `onChange` when restoring the view with `autoQuery` disabled.
