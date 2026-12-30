@@ -5,6 +5,35 @@
 @pro-attachment-prefix-cls: ~'@{c7n-pro-prefix}-attachment';
 
 .@{pro-attachment-prefix-cls} {
+  &-retry-list {
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    list-style: none;
+
+    & > li {
+      display: flex;
+      align-items: baseline;
+      padding: 0.08rem 0;
+      border-bottom: 1px solid @border-color-base;
+
+      & > .@{pro-attachment-prefix-cls}-retry-icon {
+        flex: none;
+        width: 0.16rem;
+        margin-right: 0.08rem;
+        color: @text-color-secondary;
+        font-size: 0.16rem;
+        line-height: 1;
+
+        img {
+          width: 100%;
+          height: 0.16rem;
+          object-fit: contain;
+        }
+      }
+    }
+  }
+
   &-list-wrapper {
     display: flex;
     flex: 1;

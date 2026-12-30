@@ -43,7 +43,7 @@ import { FIELD_SUFFIX } from '../form/utils';
 import { showValidationMessage } from '../field/utils';
 import { ShowValidation } from '../form/enum';
 import { getIf } from '../data-set/utils';
-import { ATTACHMENT_TARGET } from './Item';
+import { ATTACHMENT_TARGET, getAttachmentIcon } from './Item';
 import TemplateDownloadButton from './TemplateDownloadButton';
 import { hide, show } from '../tooltip/singleton';
 import DataSet from '../data-set';
@@ -545,6 +545,11 @@ export default class Attachment extends FormField<AttachmentProps> {
     }
   }
 
+  private renderRetryIcon(attachment: AttachmentFile): ReactNode {
+    const icon = getAttachmentIcon(attachment, 'text', this.getContextConfig('attachment') as AttachmentConfig);
+    return isString(icon) ? <img src={icon} alt="" /> : icon;
+  }
+
   private async uploadBatch(attachments: AttachmentFile[], extraHeaders: object): Promise<void> {
     const isBatch = attachments.length > 1;
     try {
@@ -557,15 +562,28 @@ export default class Attachment extends FormField<AttachmentProps> {
         if (failed.length === 0) {
           return;
         }
-        const result = await Modal.confirm({
-          title: $l('Attachment', 'batch_upload_retry_confirm'),
-          children: (
-            <div style={{ maxHeight: '2rem', overflowY: 'auto', overflowWrap: 'break-word' }}>
-              {failed.map(({ uid, name }) => <div key={uid}>{name}</div>)}
-            </div>
-          ),
+        const { Modal: modalInProps = Modal } = this.props;
+        const shouldRetry = await new Promise<boolean>(resolve => {
+          modalInProps.open({
+            title: $l('Attachment', 'batch_upload_retry_confirm', { count: failed.length }),
+            bodyStyle: { maxHeight: '50vh', overflowY: 'auto' },
+            children: (
+              <ul className={`${this.prefixCls}-retry-list`}>
+                {failed.map(attachment => (
+                  <li key={attachment.uid}>
+                    <span className={`${this.prefixCls}-retry-icon`} aria-hidden="true">
+                      {this.renderRetryIcon(attachment)}
+                    </span>
+                    <span>{attachment.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ),
+            onOk: () => resolve(true),
+            onClose: () => resolve(false),
+          });
         });
-        if (result !== 'ok') {
+        if (!shouldRetry) {
           return;
         }
         const currentAttachments = this.attachments || [];
