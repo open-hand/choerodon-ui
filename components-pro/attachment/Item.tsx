@@ -33,6 +33,12 @@ import ObserverCheckBox from '../check-box';
 
 export const ATTACHMENT_TARGET = 'attachment-preview';
 
+export function getAttachmentIcon(attachment: AttachmentFile, listType: AttachmentListType, { renderIcon }: AttachmentConfig): ReactNode {
+  const defaultIcon = <Icon type="insert_drive_file" />;
+  const icon = renderIcon ? renderIcon(attachment, listType, defaultIcon) : undefined;
+  return icon === undefined ? defaultIcon : icon;
+}
+
 export interface ItemProps {
   attachment: AttachmentFile;
   onUpload: (attachment: AttachmentFile) => void;
@@ -190,10 +196,7 @@ const Item: FunctionComponent<ItemProps> = function Item(props) {
   };
   const renderImagePreview = (): ReactNode => {
     if (!listType) return;
-    const { renderIcon } = attachmentConfig;
-    const defaultIcon = <Icon type="insert_drive_file" />;
-    let icon = renderIcon ? renderIcon(attachment, listType, defaultIcon) : defaultIcon;
-    icon = icon === undefined ? defaultIcon : icon;
+    const icon = getAttachmentIcon(attachment, listType, attachmentConfig);
     const isSrcIcon = isString(icon);
     if (listType === 'text' || ((isCard || listType === 'picture') && !isPicture)) {
       if (isPicture || isSrcIcon) {
