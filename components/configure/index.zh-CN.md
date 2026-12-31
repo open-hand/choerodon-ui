@@ -41,6 +41,7 @@ const prefixCls = getConfig('prefixCls');
 | lovTableProps | 全局配置lov的tableProps,当同时存在lovTableProps以及的时候会进行一层合并 | [TableProps](/components-pro/table/) \| (multiple?: boolean) => [TableProps](/components-pro/table/) | {} |
 | lovModalProps | Lov 弹窗属性，详见[ModalProps](/components/modal/#Modal) | ModalProps |  |
 | lovModalAutoWidth  | Lov modal 弹窗宽度是否自动计算宽度: Table 所有列宽 + 竖向滚动条 + 边框 + modal 左右边距; 设置为 false 时, 使用 lov define 中的宽度 | boolean | false |
+| lovPopupDisplay | 设置 Lov 下拉模式（`viewMode` 为 `popup`）的展示方式。普通 Lov 在 `list` 下显示列表，在 `table` 下显示表格；树形 Lov 则分别显示树形列表和树形表格。 | `'list'` \| `'table'` | `'list'` |
 | lovAutoSelectSingle | Lov 点击查询仅存在一条数据时自动选中且不弹窗 | boolean | false |
 | lovNoCache  | 默认 Lov noCache | boolean |  |
 | lovQueryBar | 默认 Lov Table 的 queryBar | string | normal |

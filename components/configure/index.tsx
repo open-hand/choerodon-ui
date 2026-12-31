@@ -176,6 +176,8 @@ export interface AttachmentConfig extends DataSetAttachmentConfig {
   renderHistory?: (props: { attachment: AttachmentFile; bucketName?: string; bucketDirectory?: string; storageCode?: string; attachmentUUID: string }) => ReactNode;
 }
 
+export type LovPopupDisplay = 'list' | 'table';
+
 export type TreeCheckboxPosition = undefined | 'default' | 'left';
 
 export type AddNewOptionPromptRenderType = (props: AddNewOptionPromptRenderProps & AddNewOptionPromptResultProps) => ReactNode;
@@ -194,6 +196,7 @@ export interface Config extends DataSetConfig {
   lovTableProps?: Partial<TableProps> | LovTablePropsHook;
   lovModalProps?: Partial<ModalProps>;
   lovModalAutoWidth?: boolean;
+  lovPopupDisplay?: LovPopupDisplay;
   lovAutoSelectSingle?: boolean;
   lovQueryBar?: TableQueryBarType | TableQueryBarHook;
   lovQueryBarProps?: Partial<TableQueryBarHookCustomProps>;

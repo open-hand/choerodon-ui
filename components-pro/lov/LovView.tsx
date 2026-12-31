@@ -63,6 +63,7 @@ export interface LovViewProps {
   popupMainField?: string;
   popupShowAvatar?: boolean | 'colorful';
   optionRenderer?: Renderer;
+  popupAsTable?: boolean;
   popupSearchField?: ReactNode;
   popupEmptyContent?: ReactNode;
   popupOptionDisabled?: (record: Record) => boolean;
@@ -805,6 +806,7 @@ export default class LovView extends Component<LovViewProps, LovViewState> {
       viewRenderer,
       dataSet,
       viewMode,
+      popupAsTable,
       config: lovConfig,
       textField,
       valueField,
@@ -828,7 +830,7 @@ export default class LovView extends Component<LovViewProps, LovViewState> {
                 modal,
               }),
             )
-            : viewMode === TriggerViewMode.popup
+            : viewMode === TriggerViewMode.popup && !popupAsTable
               ? <Observer>{() => this.renderPopupList()}</Observer>
               : this.renderTable()}
         </div>
