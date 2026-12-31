@@ -15,7 +15,7 @@ timeline: true
 
 ---
 
-- 🌟 `configure`: Added `tableAdvancedFilterGetPopupContainer` property.
+- 🌟 `configure`: Added `tableAdvancedFilterGetPopupContainer`, `lovPopupDisplay` properties.
 - 🌟 `<pro>Picture`: Added `wheelMode` to keep the default wheel behavior (`auto`), zoom only (`zoom`), or switch images only (`switch`). `Picture.Provider` and `Modal.preview` also support this option.
 - 🌟 `<pro>Table`: Added the `headerAndButtonsInOneLine` property.
 - 🌟 `<pro>Table`: Added the `combineSortCustomized` property.

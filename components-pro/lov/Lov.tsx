@@ -371,10 +371,14 @@ export default class Lov extends Select<LovProps> {
     }
   }
 
+  get popupAsTable(): boolean {
+    return this.getContextConfig('lovPopupDisplay') === 'table';
+  }
+
   getPopupLovView() {
     const config = this.getConfig();
     this.autoCreate();
-    const { options, viewMode, showDetailWhenReadonly } = this;
+    const { options, viewMode, showDetailWhenReadonly, popupAsTable } = this;
     const { popupSearchMode, onBeforeSelect, addNewOptionPrompt } = this.props;
     if (config && options) {
       let lovViewProps;
@@ -415,7 +419,8 @@ export default class Lov extends Select<LovProps> {
           popupMainField={this.props.popupMainField}
           popupShowAvatar={this.props.popupShowAvatar}
           optionRenderer={this.props.optionRenderer}
-          popupSearchField={popupSearchMode !== PopupSearchMode.single && this.renderSearchField({ queryDataSet: options.queryDataSet })}
+          popupAsTable={popupAsTable}
+          popupSearchField={!popupAsTable && popupSearchMode !== PopupSearchMode.single && this.renderSearchField({ queryDataSet: options.queryDataSet })}
           popupOptionDisabled={record => this.getOptionDisabled(record)}
           popupHidden={!this.popup}
           showDetailWhenReadonly={showDetailWhenReadonly}
@@ -669,7 +674,7 @@ export default class Lov extends Select<LovProps> {
     const { searchAction } = this.props;
     const { viewMode, options, tree } = this;
     if (viewMode === TriggerViewMode.popup) {
-      if (tree) {
+      if (tree && !this.popupAsTable) {
         this.initPopupTree();
         return [
           this.searchable && this.isSearchFieldInPopup() && this.renderSearchField({ queryDataSet: options.queryDataSet }),
@@ -1176,7 +1181,7 @@ export default class Lov extends Select<LovProps> {
 
   @autobind
   handleKeyDown(e) {
-    if (this.popup && this.viewMode === TriggerViewMode.popup && !this.tree && this.popupLovView
+    if (this.popup && this.viewMode === TriggerViewMode.popup && !this.tree && !this.popupAsTable && this.popupLovView
       && [KeyCode.UP, KeyCode.DOWN, KeyCode.HOME, KeyCode.END, KeyCode.ENTER].includes(e.keyCode)) {
       if (!(e.keyCode === KeyCode.ENTER && this.searching)) {
         this.popupLovView.handlePopupListKeyDown(e);
@@ -1228,7 +1233,7 @@ export default class Lov extends Select<LovProps> {
     const { viewMode, props: { addNewOptionPrompt } } = this;
     return classNames(defaultClassName, {
       [`${this.prefixCls}-lov-popup`]: viewMode === TriggerViewMode.popup,
-      [`${this.prefixCls}-lov-tree-popup`]: this.tree,
+      [`${this.prefixCls}-lov-tree-popup`]: this.tree && !(viewMode === TriggerViewMode.popup && this.popupAsTable),
       [`${this.prefixCls}-lov-popup-new-option-prompt`]: isFunction(addNewOptionPrompt) || (addNewOptionPrompt && addNewOptionPrompt.path),
     });
   }
